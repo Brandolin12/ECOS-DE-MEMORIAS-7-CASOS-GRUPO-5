@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECOS DE LA MEMORIA — Perú: historias que no deben olvidarse</title>
+<style>
+:root{--bg:#0b101d;--p:#141c2f;--p2:#1c2742;--gold:#f4c44e;--gd:#b8841e;--w:#f5f0e6;--mu:#9eb0d1;--ok:#4caf50;--bad:#d9534f;--bd:#3a4d7a;--fs:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#05070d;color:var(--w);font-family:"Courier New",Courier,monospace;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000;overflow:hidden;font-size:var(--fs)}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.pbox{background:rgba(12,18,34,.95);border:3px solid var(--gold);box-shadow:0 0 0 3px #070b14,0 10px 30px rgba(0,0,0,.7),inset 0 0 0 2px rgba(244,196,78,.18);padding:.8em 1em}
+.btn{background:linear-gradient(180deg,#243356,#16213b);color:var(--w);border:2px solid var(--gold);padding:.55em 1em;font-family:inherit;font-size:.9em;font-weight:bold;cursor:pointer;letter-spacing:.5px;text-transform:uppercase;transition:transform .08s,box-shadow .15s}
+.btn:hover:not(:disabled){box-shadow:0 0 12px rgba(244,196,78,.5);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:#556485}
+.btn.pri{background:linear-gradient(180deg,#e0ac34,#b58014);color:#0b101d;border-color:#ffe494}
+.btn.sm{padding:.3em .6em;font-size:.72em}
+.bar{position:absolute;left:0;right:0;height:9%;background:#000;display:none;z-index:3}
+.bar.top{top:0}.bar.bot{bottom:0}
+#stage.cine .bar{display:block}
+#sub{position:absolute;left:4%;right:4%;bottom:2.2%;text-align:center;font-size:1.22em;line-height:1.5;font-weight:bold;color:#fff;opacity:0;transition:opacity .45s;z-index:6;pointer-events:none}
+#sub span{background:rgba(0,0,0,.62);padding:.15em .6em;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:2px 2px 0 #000}
+#sub.on{opacity:1}
+#l3{position:absolute;left:3%;bottom:19%;z-index:6;opacity:0;transform:translateX(-20px);transition:all .6s;pointer-events:none;border-left:4px solid var(--gold);background:rgba(0,0,0,.6);padding:.4em .8em;font-size:.8em;line-height:1.45}
+#l3.on{opacity:1;transform:none}
+#l3 b{color:var(--gold);display:block;letter-spacing:1px}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;opacity:0;transition:opacity .9s;pointer-events:none;text-align:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,.15) 70%)}
+#title.on{opacity:1}
+#title .k{color:var(--gold);letter-spacing:.25em;font-size:.85em;margin-bottom:.6em}
+#title .t{font-size:2.5em;font-weight:900;color:#fff;letter-spacing:.08em;text-shadow:0 .08em 0 #000,0 0 .6em rgba(244,196,78,.7);padding:0 .5em;line-height:1.15}
+#title .s{margin-top:.8em;font-size:.9em;color:var(--w);letter-spacing:.1em}
+#skip{position:absolute;right:2%;top:11%;z-index:8;display:none;opacity:.85}
+#hud{position:absolute;top:0;left:0;right:0;z-index:10;display:none;flex-wrap:wrap;justify-content:space-between;gap:.4em;padding:.5em 4.5em .5em .6em;background:linear-gradient(180deg,rgba(9,13,24,.95),rgba(9,13,24,.6) 80%,transparent);font-size:.68em}
+#hud.on{display:flex}
+.hg{display:flex;gap:.4em;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(20,28,47,.92);border:2px solid var(--bd);padding:.3em .6em;display:flex;align-items:center;gap:.4em}
+.pill strong{color:var(--gold)}
+.dots{display:flex;gap:4px}.dot{width:.8em;height:.8em;border:1px solid var(--gold);background:#141c2f;transform:rotate(45deg)}.dot.c{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+#quest{position:absolute;top:3.4em;left:.6em;z-index:9;max-width:70%;background:rgba(16,24,43,.88);border-left:4px solid var(--gold);padding:.35em .6em;font-size:.62em;display:none;line-height:1.35}
+#quest.on{display:block}#quest b{color:var(--gold)}
+#prompt{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.75);border:2px solid var(--gold);padding:.3em .8em;font-size:.75em;display:none;white-space:nowrap}
+#prompt.on{display:block}
+#menu{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:4% 3%;text-align:center}
+#menu.on{display:flex}
+#menu .badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:.2em .7em;font-size:.6em;letter-spacing:.12em;background:rgba(20,28,47,.9);margin-bottom:.6em}
+#menu h1{font-size:2.6em;color:var(--gold);letter-spacing:.1em;text-shadow:0 .08em 0 #070b14,0 0 .6em rgba(244,196,78,.6)}
+#menu h2{font-size:.95em;font-weight:normal;color:var(--w);margin-top:.3em;letter-spacing:.05em}
+#menu .acts{display:flex;flex-direction:column;gap:.5em;width:min(22em,80%)}
+#expo{position:absolute;left:3%;right:3%;bottom:5%;z-index:12;display:none;font-size:.82em;line-height:1.5}
+#expo.on{display:block}
+#expo .eh{color:var(--gold);font-weight:bold;border-bottom:2px solid var(--bd);padding-bottom:.35em;margin-bottom:.6em;display:flex;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+#expo .eq{margin:.4em 0;opacity:0;animation:fin .7s forwards}
+#expo .eq:nth-child(3){animation-delay:.7s}
+#expo .eq b{color:var(--gold)}
+#expo .ef{display:flex;justify-content:space-between;align-items:center;margin-top:.7em}
+@keyframes fin{to{opacity:1}}
+#dlg{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:min(52em,94%);z-index:14;display:none;font-size:.82em}
+#dlg.on{display:block}
+#dlg .dh{display:flex;justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:.3em;margin-bottom:.5em;gap:.5em;flex-wrap:wrap}
+#dsp{color:var(--gold);font-weight:bold}#drl{color:var(--mu);font-size:.85em}
+#dtx{min-height:4.5em;line-height:1.5}
+#dlg .df{display:flex;justify-content:flex-end;margin-top:.4em}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .5s}
+#audbar{position:fixed;top:4px;right:4px;z-index:70;display:flex;gap:4px}
+#audbar button{width:2.4em;height:2.4em;padding:0;font-size:12px}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,7,14,.92);z-index:50;padding:8px;font-size:clamp(12px,1.5vmin + 7px,16px)}
+#ov.on{display:flex}
+#ov.boss{background:linear-gradient(rgba(4,7,14,0) 28%,rgba(4,7,14,.9) 62%);align-items:flex-end}
+#ovp{width:min(900px,98vw);max-height:96vh;overflow-y:auto;position:relative}
+#ov.boss #ovp{max-height:66vh}
+#ovh{display:flex;justify-content:space-between;align-items:center;gap:.6em;color:var(--gold);font-size:1.2em;font-weight:bold;border-bottom:2px solid var(--bd);padding-bottom:.5em;margin-bottom:.7em}
+#ovb{line-height:1.5}
+.ins{margin-bottom:.5em}.goal{background:rgba(244,196,78,.08);border-left:4px solid var(--gold);padding:.4em .7em;margin-bottom:.7em;font-size:.9em}.goal b{color:var(--gold)}
+.fb{margin-top:.7em;padding:.6em .8em;border-left:4px solid var(--gold);background:rgba(255,255,255,.05);font-size:.9em;line-height:1.45;animation:fin .3s}
+.fb.ok{border-color:var(--ok);background:rgba(76,175,80,.15)}.fb.bad{border-color:var(--bad);background:rgba(217,83,79,.16)}
+.dcard{background:#1a2540;border:2px solid #4b6199;padding:.5em .65em;font-size:.86em;line-height:1.35;cursor:grab;touch-action:none;position:relative}
+.dcard:hover{border-color:var(--gold)}.dcard.sel{border-color:var(--gold);box-shadow:0 0 12px var(--gold);transform:translateY(-2px)}
+.dcard.dragging{opacity:.25}.dcard.locked{cursor:default;border-color:var(--ok);background:rgba(76,175,80,.16)}
+.ghost{position:fixed;z-index:999;pointer-events:none;opacity:.93;transform:rotate(-2deg);box-shadow:0 10px 24px #000;font-size:13px}
+.dzone{border:2px dashed #55689c;min-height:2.8em;padding:.4em;background:rgba(255,255,255,.03);transition:all .15s}
+.dzone.over{border-color:var(--gold);background:rgba(244,196,78,.12)}
+.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:.5em;margin-top:.8em;padding-top:.7em;border-top:2px dashed var(--bd)}
+.shake{animation:shake .35s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.tl{position:relative;padding-top:1.2em}
+.tlline{position:absolute;left:2%;right:2%;top:.55em;height:4px;background:#2a3a63}.tlline i{position:absolute;left:0;top:-5px;width:14px;height:14px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 10px var(--gold);transition:left .8s}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em}
+.slot{min-height:6.5em;text-align:center}.slot b{color:var(--gold);display:block;font-size:.85em}.slot.filled{border-style:solid;border-color:var(--ok)}
+.slotc .dcard{font-size:.74em}
+.stamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);border:5px solid var(--ok);color:var(--ok);font-size:2.2em;font-weight:900;padding:.1em .5em;letter-spacing:.1em;background:rgba(0,0,0,.6);animation:stp .5s;pointer-events:none;z-index:5}
+@keyframes stp{from{transform:translate(-50%,-50%) rotate(-8deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}
+.pxc{width:100%;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid var(--bd);display:block;background:#000}
+.mrow{display:grid;grid-template-columns:1fr minmax(8em,13em);gap:.5em;margin-bottom:.4em;align-items:stretch}
+.mrow .tx{background:#18223b;border:1px solid #3c5182;padding:.4em .6em;font-size:.84em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.6em;margin-top:.6em}
+.opt{background:#1a2540;border:3px solid #384b78;color:var(--w);padding:.8em;font-family:inherit;font-size:.92em;cursor:pointer;line-height:1.4;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--gold);background:#233256}.opt.ok{border-color:var(--ok);background:rgba(76,175,80,.22)}.opt.bad{border-color:var(--bad);background:rgba(217,83,79,.22)}.opt:disabled{cursor:default}
+.scen{background:#1a2540;border:2px solid var(--bd);padding:.6em .8em;margin:.5em 0}.scen small{color:var(--gold)}
+.scale{position:relative;height:6.5em;margin:.4em auto;width:min(22em,90%)}
+.scale .pole{position:absolute;left:50%;bottom:0;width:6px;height:75%;background:var(--gd);transform:translateX(-50%)}
+.scale .base{position:absolute;left:30%;right:30%;bottom:0;height:6px;background:var(--gd)}
+.beam{position:absolute;left:5%;right:5%;top:22%;height:6px;background:var(--gold);transition:transform .8s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 50%}
+.beam span{position:absolute;top:8px;width:7.5em;text-align:center;font-size:.62em;padding:.3em;background:#1c2742;border:2px solid var(--gold);transform:translateX(-50%)}
+.beam .l{left:0;color:var(--ok)}.beam .r{left:100%;color:var(--bad)}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:.4em 0}
+.bar2{font-size:.72em}.bar2 div{height:.9em;background:#0c111f;border:2px solid var(--gold);padding:1px}.bar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2d6a4f,#f4c44e);transition:width .6s}
+.mapbox{position:relative}.mk{position:absolute;transform:translate(-50%,-50%);width:9.5em;min-height:3.2em;text-align:center;font-size:.7em;line-height:1.25;padding:.3em;background:rgba(10,16,30,.88);border:2px dashed var(--gold)}
+.mk b{display:block;color:var(--gold)}.mk.filled{border-style:solid;border-color:var(--ok);background:rgba(20,50,30,.92)}
+.mk .dcard{margin-top:.2em;font-size:.9em;padding:.2em}
+.rl{position:absolute;color:#cfe8ff;font-size:.62em;transform:translate(-50%,-50%);text-shadow:1px 1px 0 #000;pointer-events:none;font-style:italic}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.cols3 .dzone{min-height:9em}.cols3 h5{color:var(--gold);font-size:.78em;text-align:center;margin-bottom:.3em}
+.cols3 .dcard{font-size:.74em;margin-bottom:.3em}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin-top:.6em}.bins .dzone{min-height:8em}.bins h5{text-align:center;color:var(--gold);font-size:.85em;margin-bottom:.3em}
+.bins .dcard{font-size:.72em;margin-bottom:.3em}
+.hearts{color:#ff6b6b;letter-spacing:.15em}
+.bbar{height:1em;background:#0c111f;border:2px solid var(--gold);padding:1px}.bbar i{display:block;height:100%;background:linear-gradient(90deg,#7b2cbf,#d9534f,#f4c44e);transition:width .5s}
+.bhead{display:grid;grid-template-columns:1fr auto;gap:.6em;align-items:center;font-size:.78em;margin-bottom:.5em}
+.arena{position:relative;height:9.5em;border:2px dashed var(--bd);margin:.4em 0;overflow:hidden;background:rgba(0,0,0,.25)}
+.rumor{position:absolute;left:4%;right:4%;top:0}
+.burst{position:relative;height:0}.burst i{position:absolute;left:50%;top:0;width:8px;height:8px;background:var(--gold);animation:bs 1.3s ease-out forwards}
+@keyframes bs{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.diamond{width:4em;height:4em;background:linear-gradient(135deg,#ffe494,#d49b27);margin:1em auto 1.6em;transform:rotate(45deg);box-shadow:0 0 30px var(--gold);animation:dm 1.6s ease-in-out infinite alternate}
+@keyframes dm{from{box-shadow:0 0 14px var(--gold);transform:rotate(45deg) scale(.95)}to{box-shadow:0 0 44px var(--gold);transform:rotate(45deg) scale(1.08)}}
+.lvc{background:#18223b;border:2px solid #394c7a;padding:.7em;display:flex;flex-direction:column;justify-content:space-between;gap:.5em}.lvc.d{border-color:var(--gold)}.lvc h4{color:var(--gold);font-size:.95em}.lvc p{font-size:.78em;color:var(--mu)}
+.lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.6em}
+.row2{display:flex;gap:.5em;flex-wrap:wrap}
+.dip{background:#f6efe0;color:#1c1915;border:6px double #9e6b14;padding:1.2em;text-align:center;box-shadow:0 0 0 4px #1c1915}
+.dip h2{color:#7a4e08;letter-spacing:.12em;margin-bottom:.4em}
+.dip input{border:none;border-bottom:2px solid #7a4e08;background:rgba(122,78,8,.08);font-family:inherit;font-size:1.3em;font-weight:bold;text-align:center;color:#1c1915;padding:.2em .6em;margin:.6em 0;width:min(24em,92%);-webkit-user-select:text;user-select:text}
+.seal{width:4.5em;height:4.5em;margin:.6em auto;background:radial-gradient(circle,#ffe082,#d49b27 65%,#8c5e08);border:3px dashed #6e4704;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62em;font-weight:bold;color:#3d2600;text-align:center}
+#touch{position:fixed;left:10px;right:10px;bottom:10px;z-index:40;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#touch.on{display:flex}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:3px;pointer-events:auto}
+.tb{background:rgba(20,28,47,.78);border:2px solid var(--gold);color:var(--gold);font-family:inherit;font-weight:bold;font-size:15px;border-radius:6px;touch-action:manipulation}
+.tb:active{background:rgba(244,196,78,.35)}
+.act{display:flex;gap:8px;pointer-events:auto}.act .tb{width:60px;height:60px;border-radius:50%;font-size:11px}
+@media(max-width:700px){.slots{grid-template-columns:1fr 1fr}.bins,.cols3{grid-template-columns:1fr}.mrow{grid-template-columns:1fr}#hud{font-size:.55em}}
+@media print{body *{visibility:hidden}#dipArea,#dipArea *{visibility:visible}#dipArea{position:fixed;inset:10px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="bar top"></div><div class="bar bot"></div>
+  <div id="l3"></div>
+  <div id="title"></div>
+  <div id="sub"><span></span></div>
+  <button id="skip" class="btn sm">Saltar escena ▶▶</button>
+  <div id="hud">
+    <div class="hg">
+      <div class="pill"><strong id="hName">—</strong></div>
+      <div class="pill">Fragmentos <div class="dots" id="hFr"></div></div>
+      <div class="pill">Saber <strong id="hSc">0</strong></div>
+    </div>
+    <div class="hg">
+      <button class="btn sm" id="bMap">Mapa</button>
+      <button class="btn sm" id="bArc">Archivo</button>
+      <button class="btn sm" id="bPause">Pausa</button>
+    </div>
+  </div>
+  <div id="quest"><b id="qT"></b><br><span id="qD"></span></div>
+  <div id="prompt"></div>
+  <div id="menu">
+    <div><div class="badge">INFORME FINAL CVR · TOMO V, CAPÍTULO 2 (1980–1996)</div><h1>ECOS DE LA MEMORIA</h1><h2>Perú: historias que no deben olvidarse</h2></div>
+    <div class="acts pbox">
+      <button class="btn pri" id="bNew">Nueva Partida</button>
+      <button class="btn" id="bCont" disabled>Continuar Partida</button>
+      <button class="btn" id="bHow">Cómo Jugar</button>
+      <button class="btn" id="bCred">Créditos y Fuentes</button>
+    </div>
+  </div>
+  <div id="expo" class="pbox"></div>
+  <div id="dlg" class="pbox">
+    <div class="dh"><span id="dsp"></span><span id="drl"></span></div>
+    <div id="dtx"></div>
+    <div class="df"><button class="btn sm pri" id="dnx">Continuar ▶</button></div>
+  </div>
+  <div id="fade"></div>
+</div>
+<div id="audbar"><button class="btn" id="bMus" title="Música">♪</button><button class="btn" id="bVoz" title="Narración con voz">🗣</button></div>
+<div id="ov"><div id="ovp" class="pbox"><div id="ovh"><span id="ovt"></span><button class="btn sm" id="ovx">✕ Cerrar</button></div><div id="ovb"></div></div></div>
+<div id="touch">
+  <div class="dpad"><div></div><button class="tb" data-k="arrowup">▲</button><div></div><button class="tb" data-k="arrowleft">◀</button><div></div><button class="tb" data-k="arrowright">▶</button><div></div><button class="tb" data-k="arrowdown">▼</button><div></div></div>
+  <div class="act"><button class="tb" id="tE">HABLAR<br>[E]</button><button class="tb" id="tM">RETO<br>[M]</button></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ECOS DE LA MEMORIA — Videojuego documental cinematográfico en pixel art
+   Base documental: CVR, Informe Final, Tomo V, Cap. 2 (2.1, 2.3, 2.4, 2.7, 2.8, 2.13, 2.21)
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+const rs=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* ============================== AUDIO ============================== */
+const Snd=(()=>{
+  let ac=null,master,mus,sfxG,delay,noiseBuf,on=true,vol=.5,tm=null,cur=null,pend=null,nodes=[],idx=3,n=0;
+  const TH={
+    andes:{r:196,sc:[0,3,5,7,10,12,15,17],ms:780,dr:49,nz:'wind',ng:.05,w:'triangle'},
+    mist:{r:174.6,sc:[0,3,5,7,10,12],ms:900,dr:43.7,nz:'wind',ng:.07,w:'sine'},
+    high:{r:164.8,sc:[0,2,5,7,9,12,14],ms:850,dr:41.2,nz:'wind',ng:.1,w:'triangle'},
+    sierra:{r:196,sc:[0,2,3,7,9,12,14],ms:720,dr:49,nz:'wind',ng:.03,w:'triangle'},
+    amazon:{r:220,sc:[0,2,4,7,9,12,14],ms:680,dr:55,nz:'rain',ng:.035,w:'sine',chirp:1},
+    urban:{r:207.7,sc:[0,3,5,7,10,12],ms:620,dr:51.9,nz:'wind',ng:.02,w:'triangle'},
+    uni:{r:220,sc:[0,2,3,5,7,8,12],ms:1000,dr:55,nz:'none',ng:0,w:'sine'},
+    boss:{r:123.5,sc:[0,1,6,7,10,13],ms:1100,dr:30.9,nz:'wind',ng:.08,w:'sawtooth',beat:1},
+    fin:{r:261.6,sc:[0,2,4,7,9,12,16],ms:760,dr:65.4,nz:'none',ng:0,w:'triangle'},
+    menu:{r:196,sc:[0,3,5,7,10,12],ms:900,dr:49,nz:'wind',ng:.04,w:'triangle'}
+  };
+  function init(){
+    if(ac){if(ac.state==='suspended')ac.resume();return;}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ac=new AC();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination);
+    mus=ac.createGain();mus.gain.value=on?1:0;mus.connect(master);
+    sfxG=ac.createGain();sfxG.gain.value=.8;sfxG.connect(master);
+    delay=ac.createDelay(1);delay.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.38;delay.connect(fb);fb.connect(delay);
+    const dg=ac.createGain();dg.gain.value=.5;delay.connect(dg);dg.connect(mus);
+    const len=ac.sampleRate*2;noiseBuf=ac.createBuffer(1,len,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    if(pend){const p=pend;cur=null;setTheme(p);}
+  }
+  function stopNodes(){const t=ac.currentTime;nodes.forEach(x=>{try{if(x.gn){x.gn.gain.cancelScheduledValues(t);x.gn.gain.setTargetAtTime(0,t,.4);}x.o.stop(t+1.6);}catch(e){}});nodes=[];}
+  function setTheme(name){
+    pend=name;if(!ac||cur===name)return;cur=name;stopNodes();
+    const T=TH[name]||TH.andes,t0=ac.currentTime;
+    [1,1.5].forEach((m,i)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type=i?'sine':'triangle';o.frequency.value=T.dr*m;gn.gain.value=0;gn.gain.linearRampToValueAtTime(i?.05:.09,t0+2);o.connect(gn);gn.connect(mus);o.start();nodes.push({o,gn});});
+    if(T.nz!=='none'){
+      const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=ac.createBiquadFilter(),gn=ac.createGain();gn.gain.value=0;gn.gain.linearRampToValueAtTime(T.ng,t0+2);
+      if(T.nz==='wind'){f.type='bandpass';f.frequency.value=500;f.Q.value=.7;const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.13;lg.gain.value=280;lfo.connect(lg);lg.connect(f.frequency);lfo.start();nodes.push({o:lfo});}
+      else{f.type='highpass';f.frequency.value=2500;}
+      s.connect(f);f.connect(gn);gn.connect(mus);s.start();nodes.push({o:s,gn});
+    }
+    clearInterval(tm);idx=3;n=0;tm=setInterval(tick,T.ms);
+  }
+  function note(f,d,type,gv){
+    const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain(),fl=ac.createBiquadFilter();
+    fl.type='lowpass';fl.frequency.value=1800;o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(gv,t+.05);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(fl);fl.connect(gn);gn.connect(mus);gn.connect(delay);o.start(t);o.stop(t+d+.05);
+  }
+  function tick(){
+    if(!ac||!on||ac.state!=='running')return;const T=TH[cur];if(!T)return;n++;
+    const stp=[-2,-1,-1,0,1,1,2];idx=clamp(idx+stp[Math.floor(Math.random()*7)],0,T.sc.length-1);
+    if(Math.random()>.22)note(T.r*Math.pow(2,T.sc[idx]/12),T.ms*2.6/1000,T.w,.1);
+    if(n%4===0)note(T.r/2*Math.pow(2,T.sc[0]/12),T.ms*3.5/1000,'sine',.1);
+    if(T.chirp&&Math.random()<.5){const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(2000+Math.random()*600,t);o.frequency.exponentialRampToValueAtTime(3400,t+.09);gn.gain.setValueAtTime(.025,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(gn);gn.connect(mus);o.start(t);o.stop(t+.14);}
+    if(T.beat&&n%2===0){const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=52;gn.gain.setValueAtTime(.25,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(gn);gn.connect(mus);o.start(t);o.stop(t+.45);}
+  }
+  function tone(f,d,type,gv,off=0){if(!ac)return;const t=ac.currentTime+off,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(gv,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(sfxG);o.start(t);o.stop(t+d+.03);}
+  function sfx(k){
+    if(!ac)return;
+    if(k==='click')tone(520,.05,'square',.05);
+    else if(k==='ok'){tone(440,.12,'triangle',.18);tone(554,.14,'triangle',.18,.09);tone(659,.26,'triangle',.2,.18);}
+    else if(k==='bad')tone(170,.28,'sawtooth',.1);
+    else if(k==='collect'){tone(523,.12,'square',.1);tone(784,.2,'square',.1,.09);}
+    else if(k==='talk')tone(300+Math.random()*60,.04,'sine',.05);
+    else if(k==='stamp'){tone(90,.2,'square',.2);tone(60,.3,'sine',.25,.05);}
+    else if(k==='whoosh'){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain();s.buffer=noiseBuf;f.type='bandpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3000,t+.4);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.2,t+.15);gn.gain.exponentialRampToValueAtTime(.0001,t+.45);s.connect(f);f.connect(gn);gn.connect(sfxG);s.start(t);s.stop(t+.5);}
+    else if(k==='frag'){[392,494,587,784,988].forEach((f,i)=>tone(f,.4,'triangle',.18,i*.12));}
+  }
+  return{init,setTheme,sfx,get on(){return on;},toggle(){on=!on;if(mus)mus.gain.setTargetAtTime(on?1:0,ac.currentTime,.1);return on;},vol(v){vol=+v;if(master)master.gain.value=vol;},get v(){return vol;}};
+})();
+
+/* ============================== VOZ (narración) ============================== */
+const Voz={on:true,ok:'speechSynthesis' in window,voice:null,
+  pick(){try{const vs=speechSynthesis.getVoices();this.voice=vs.find(v=>/es[-_]PE/i.test(v.lang))||vs.find(v=>/es[-_](MX|US|419|AR|CO)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null;}catch(e){}},
+  say(t){if(!this.on||!this.ok)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[«»]/g,'').replace(/PCP-SL/g,'P C P S L').replace(/MRTA/g,'eme erre te a'));u.lang=this.voice?this.voice.lang:'es-ES';if(this.voice)u.voice=this.voice;u.rate=1.03;u.pitch=.9;speechSynthesis.speak(u);}catch(e){}},
+  stop(){try{if(this.ok)speechSynthesis.cancel();}catch(e){}}};
+if(Voz.ok){try{speechSynthesis.onvoiceschanged=()=>Voz.pick();Voz.pick();}catch(e){}}
+
+/* ============================== DATOS HISTÓRICOS ============================== */
+const LV=[
+{ id:0,code:'Cap. 2.1',title:'El Campo Ayacuchano',theme:'andes',audio:'andes',
+  subtitle:'Cangallo y Vilcashuamán · Abandono estatal y población entre dos fuegos',
+  fragmentName:'Fragmento I: La Tierra y la Escuela',badge:'Defensor de la Dignidad Rural',
+  summary:'En el campo ayacuchano (Cangallo y Vilcashuamán), la violencia golpeó a comunidades quechuahablantes marginadas. Tanto las ejecuciones selectivas del PCP-SL como masacres militares como Llocllapampa/Accomarca (agosto de 1985, con 69 víctimas denunciadas) vulneraron gravemente los derechos humanos y provocaron el despoblamiento rural.',
+  expo:[[['¿Dónde ocurrió?','Cangallo, Vilcashuamán y Accomarca, en Ayacucho.'],['¿En qué contexto?','A inicios de los años ochenta, el campo ayacuchano sufría abandono histórico, pobreza y ausencia de servicios estatales.']],
+        [['¿Qué sucedió?','El PCP-SL aprovechó escuelas rurales para adoctrinar jóvenes y asesinó a autoridades comunales; la respuesta militar fue indiscriminada.'],['¿Quiénes intervinieron?','Comunidades campesinas quechuahablantes, el PCP-SL y las Fuerzas Armadas.']],
+        [['¿Cómo afectó a la población?','Los campesinos quedaron atrapados entre dos fuegos. En agosto de 1985, la masacre de Llocllapampa (Accomarca) dejó 69 víctimas denunciadas y el caso pasó al fuero militar.'],['¿Por qué importa?','Muestra cómo el abandono del Estado y la violencia dejaron a la población civil sin protección.']]],
+  npcs:[
+   {n:'Don Julián (Comunero)',r:'Campesino de Cangallo',x:90,y:118,c:'#c97b36',h:'#5c3a21',l:['Antes de 1980 casi no había postas, carreteras ni jueces en nuestras alturas. Sendero llegó prometiendo justicia, pero pronto empezó a matar a nuestras autoridades comunales.','Cuando entraron los militares en 1983, nos acusaban de apoyarlos. Vivíamos escondidos en cuevas y montes: no solo era miedo a Sendero, era miedo a los dos.']},
+   {n:'Prof. Elena (Docente)',r:'Maestra de escuela rural',x:215,y:108,c:'#3b7ea1',h:'#223344',l:['En varios colegios rurales, maestros vinculados al PCP-SL usaron una enseñanza dogmática para captar jóvenes frustrados por la falta de oportunidades.','Pero muchos docentes y dirigentes defendimos la vida y la escuela frente al cierre de ferias, el robo de ganado y la destrucción de postas.']},
+   {n:'Investigador de la CVR',r:'Equipo Tomo V · Cap. 2.1',x:150,y:142,c:'#d4a338',h:'#1b263b',l:['En agosto de 1985 ocurrió la masacre de Llocllapampa en Accomarca: una patrulla militar ejecutó a decenas de campesinos desarmados y el caso pasó al fuero militar donde casi todos fueron absueltos.','Revisa los documentos del campo y cruza el portal dorado para reconstruir la historia y recuperar el primer fragmento.']}],
+  docs:[
+   {id:'d1_1',t:'Acta de Chuschi (17 mayo 1980)',x:65,y:152,x2:'El 17 de mayo de 1980, el PCP-SL quemó las ánforas electorales en Chuschi (Cangallo), iniciando su lucha armada con un rechazo frontal a la democracia representativa.'},
+   {id:'d1_2',t:'Registro de Accomarca (1985)',x:250,y:142,x2:'El informe registra la masacre de Llocllapampa (agosto de 1985), evidenciando el uso desproporcionado de la fuerza estatal y la posterior impunidad en el fuero privativo militar.'}],
+  mg:{name:'RECONSTRUYE LA HISTORIA',
+   ins:'Arrastra cada tarjeta al momento que le corresponde en la línea de tiempo (del más antiguo al más reciente). También puedes tocar una tarjeta y luego el casillero.',
+   items:['Quema de ánforas en Chuschi y primeros asesinatos de autoridades en Cangallo (1980–1982).','Entrega del control interno a las Fuerzas Armadas y militarización de Ayacucho (1983).','Masacre militar de Llocllapampa en Accomarca contra población campesina (agosto de 1985).','Investigación del Senado y traslado del caso Accomarca al fuero militar con absoluciones (1986).','Retorno gradual de familias desplazadas y caída demográfica del 18,8 % en Cangallo-Vilcashuamán.'],
+   exp:'La cronología demuestra cómo la escalada armada del PCP-SL (1980–1982) fue seguida por una respuesta militar sin controles efectivos (1983–1985), atrapando a la población civil y dejando secuelas de impunidad.'}},
+{ id:1,code:'Cap. 2.3',title:'Chungui y Oreja de Perro',theme:'mist',audio:'mist',
+  subtitle:'La Mar · «Retiradas» forzadas, desplazamiento y repoblamiento',
+  fragmentName:'Fragmento II: La Resistencia de Chungui',badge:'Guardián del Retorno Comunal',
+  summary:'Chungui perdió el 47,5 % de su población entre 1981 y 1993. El informe documenta crueles «retiradas» senderistas (como la masacre de Santa Carmen de Rumichaca en 1982), el giro humanitario del Mayor «Ayacuchano» en 1987 y el retorno organizado en los años noventa.',
+  expo:[[['¿Dónde ocurrió?','Chungui y Oreja de Perro, en la provincia de La Mar, Ayacucho.'],['¿En qué contexto?','Entre 1981 y 1993, el distrito perdió el 47,5 % de su población por muertes, desplazamientos y desnutrición.']],
+        [['¿Qué sucedió?','El PCP-SL sometió a familias enteras a «retiradas» en las punas y la ceja de selva, bajo hambre extrema, mientras las incursiones militares arrasaban comunidades.'],['¿Quiénes intervinieron?','Comunidades de Chungui, el PCP-SL, las Fuerzas Armadas y, desde 1987, el Mayor «Ayacuchano».']],
+        [['¿Cómo afectó a la población?','Masacres como la de Santa Carmen de Rumichaca (diciembre de 1982), desplazamiento forzado y desnutrición crónica infantil.'],['¿Por qué importa?','El giro humanitario de 1987 mostró que respetar la vida era posible; el retorno de 1993–1994 se organizó en asambleas comunales.']]],
+  npcs:[
+   {n:'Sra. Rosa (Sobreviviente)',r:'Comunera de Chungui',x:85,y:112,c:'#9c528b',h:'#4a2545',l:['En diciembre de 1982, en Santa Carmen de Rumichaca, llamaron por lista a nuestras autoridades para ejecutarlas mientras obligaban a las mujeres a bailar huaynos para tapar los gritos.','En las «retiradas» vivíamos escondidos en el barro, sin poder cocinar ni llorar a nuestros muertos.']},
+   {n:'Comunero Retornante',r:'Comité de Repoblamiento',x:215,y:114,c:'#6b8e23',h:'#3b4d14',l:['En 1987, el Mayor «Ayacuchano» frenó las ejecuciones indiscriminadas e impulsó el rescate humanitario y el repoblamiento.','Al volver en 1993–1994, levantamos nuestro colegio Túpac Amaru II mediante asambleas comunales.']}],
+  docs:[
+   {id:'d2_1',t:'Testimonio de Santa Carmen (1982)',x:70,y:152,x2:'Documenta cómo Sendero Luminoso destruyó la autoridad tradicional (varayocs y dirigentes) e instrumentalizó el ayni y la minka para someter a la población.'},
+   {id:'d2_2',t:'Censo de Despoblamiento (1981–1993)',x:245,y:150,x2:'Entre 1981 y 1993, Chungui perdió el 47,5 % de sus habitantes por muertes, desplazamientos forzados y desnutrición crónica infantil en las retiradas.'}],
+  mg:{name:'RECONSTRUYE LA COMUNIDAD',
+   ins:'Cada fragmento histórico necesita su concepto. Arrastra el concepto correcto a cada fragmento: cada acierto levanta una construcción en el pueblo de Chungui.',
+   pairs:[['Familias obligadas a huir al monte y vivir ocultas bajo control senderista, perdiendo el 47,5 % de la población distrital.','Desplazamiento'],['Proceso iniciado tras el giro humanitario de 1987 y consolidado en 1993–1994 para reconstruir viviendas y chacras.','Repoblamiento'],['Asambleas vecinales que decidieron fundar el colegio Túpac Amaru II y restablecer la convivencia.','Organización comunal'],['Prohibición de ejecuciones extrajudiciales y respeto a la vida de los pobladores rescatados.','Derechos humanos'],['Memoriales llevados por comuneros ante fiscalías y cuarteles para exigir el paradero de desaparecidos.','Búsqueda de justicia']],
+   exp:'La reconstrucción de Chungui demuestra que respetar la vida (giro humanitario de 1987) y fortalecer la organización comunal permitió iniciar el retorno y la defensa de derechos.'}},
+{ id:2,code:'Cap. 2.4',title:'Uchuraccay',theme:'high',audio:'high',
+  subtitle:'Huanta · La tragedia de 1983, los 135 comuneros y la mirada crítica de la CVR',
+  fragmentName:'Fragmento III: Más Allá del Mito del Aislamiento',badge:'Analista Crítico de la Memoria',
+  summary:'La CVR cuestionó la tesis de la Comisión de 1983 (presidida por Mario Vargas Llosa) que atribuía el crimen a un supuesto aislamiento cultural «arcaico». Demostró que Uchuraccay estaba articulada al mercado y al Estado, y visibilizó los 135 comuneros asesinados y su retorno en octubre de 1993.',
+  expo:[[['¿Dónde ocurrió?','Uchuraccay, provincia de Huanta, Ayacucho.'],['¿En qué contexto?','Enero de 1983, en plena guerra interna. Los comuneros ya habían expulsado a mandos senderistas en Huaychao y Uchuraccay.']],
+        [['¿Qué sucedió?','Incitados por los sinchis a matar a todo extraño que llegara por tierra, comuneros de Uchuraccay asesinaron por error a ocho periodistas.'],['¿Quiénes intervinieron?','Comuneros de Uchuraccay, sinchis, el PCP-SL, militares, rondas y la Comisión Investigadora de 1983.']],
+        [['¿Cómo afectó a la población?','Las represalias cruzadas costaron la vida a 135 comuneros y el pueblo quedó despoblado hasta el 10 de octubre de 1993.'],['¿Por qué importa?','Enseña a distinguir hechos de interpretaciones y a leer críticamente las fuentes históricas.']]],
+  npcs:[
+   {n:'Comunero de Uchuraccay',r:'Retornante de octubre de 1993',x:95,y:108,c:'#a86434',h:'#3d2412',l:['En enero de 1983 ya habíamos expulsado a mandos senderistas en Huaychao y Uchuraccay. Los sinchis nos dijeron que los amigos venían por aire y los enemigos a pie.','Tras la muerte de los ocho periodistas, sufrimos represalias de Sendero, militares y rondas: murieron 135 de los nuestros y tuvimos que abandonar el pueblo hasta el 10 de octubre de 1993.']},
+   {n:'Historiadora de la CVR',r:'Análisis de Fuentes · Cap. 2.4',x:205,y:126,c:'#3a6ea5',h:'#1d3557',l:['La Comisión Investigadora de 1983 explicó la tragedia como un simple «malentendido cultural» de una comunidad supuestamente aislada y arcaica.','Nuestra investigación demostró lo contrario: Uchuraccay tenía vínculos comerciales, autoridades estatales y escuelas; la violencia se explica por el contexto de guerra e incitación militar.']}],
+  docs:[
+   {id:'d3_1',t:'Contraste: Informe 1983 vs. CVR 2003',x:75,y:150,x2:'Ambas fuentes coinciden en que los comuneros ejecutaron a los periodistas sin presencia militar directa en ese instante, pero la CVR refuta el mito del aislamiento y documenta las 135 muertes comunales posteriores.'},
+   {id:'d3_2',t:'Acta de Retorno (10 oct. 1993)',x:245,y:148,x2:'Tras diez años de despoblamiento total, familias uchuraccaínas retornaron el 10 de octubre de 1993 e impulsaron el Encuentro de la Paz y Reconciliación.'}],
+  mg:{name:'HECHO O INTERPRETACIÓN',
+   ins:'Cada documento afirma algo sobre Uchuraccay. Arrástralo a la carpeta HECHO (se puede comprobar con registros o testimonios) o a INTERPRETACIÓN (explicación o valoración sobre por qué ocurrió).',
+   cards:[
+    {t:'En enero de 1983, ocho periodistas fueron asesinados en Uchuraccay y posteriormente murieron 135 comuneros en medio de represalias.',k:'H',src:'CVR, Cap. 2.4',e:'Es un hecho documentado con registros de víctimas y testimonios.'},
+    {t:'La matanza ocurrió únicamente porque los comuneros vivían en un aislamiento cultural arcaico sin contacto con el Estado.',k:'I',src:'Comisión Investigadora de 1983',e:'Fue la interpretación de la Comisión de 1983, refutada por la CVR al probar los vínculos comerciales e institucionales de Uchuraccay.'},
+    {t:'Efectivos policiales (sinchis) incitaron previamente a los campesinos a eliminar a cualquier extraño que llegara por tierra.',k:'H',src:'Informe de 1983 y CVR',e:'Es un hecho confirmado tanto por el Informe de 1983 como por el Informe Final de la CVR.'},
+    {t:'Comprender el contexto político y la incitación estatal explica mejor la tragedia que culpar a una supuesta mentalidad primitiva.',k:'I',src:'CVR (análisis histórico)',e:'Es una interpretación historiográfica, fundamentada en la evidencia reunida por la CVR.'},
+    {t:'Uchuraccay quedó despoblada diez años; las familias retornaron el 10 de octubre de 1993.',k:'H',src:'CVR, Cap. 2.4',e:'Es un hecho verificable: el despoblamiento y la fecha del retorno están registrados.'},
+    {t:'Uchuraccay tenía vínculos comerciales, autoridades estatales y escuelas.',k:'H',src:'CVR, Cap. 2.4',e:'Es un hecho constatado por la investigación de la CVR, y es la base para refutar el mito del aislamiento.'}],
+   exp:'Distinguir hechos de interpretaciones permite evaluar quién cuenta la historia y con qué pruebas. La Comisión de 1983 interpretó la tragedia desde un supuesto «aislamiento arcaico»; la CVR contrastó esa tesis con evidencia. Analizar las fuentes críticamente evita explicaciones simplistas y devuelve dignidad a las víctimas.'}},
+{ id:3,code:'Cap. 2.7',title:'Molinos (Jauja)',theme:'sierra',audio:'sierra',
+  subtitle:'Sierra Central de Junín · Enfrentamiento con el MRTA y límites del Estado de derecho',
+  fragmentName:'Fragmento IV: El Límite Infranqueable de la Ley',badge:'Defensor del Debido Proceso',
+  summary:'El caso Molinos ilustra la diferencia entre la defensa constitucional legítima frente a un grupo armado y las violaciones graves a los derechos humanos: ejecutar a rendidos y detener o desaparecer civiles de zonas como Huertas viola el derecho internacional humanitario y el Estado de derecho.',
+  expo:[[['¿Dónde ocurrió?','Molinos, provincia de Jauja, Junín, en la sierra central.'],['¿En qué contexto?','Abril de 1989. Una columna del MRTA se desplazaba por esta ruta con la intención de tomar Tarma.']],
+        [['¿Qué sucedió?','El 28 de abril de 1989, el Ejército derrotó a una columna de 67 integrantes del MRTA. Luego hubo ejecuciones extrajudiciales de combatientes rendidos y desapariciones de campesinos vecinos.'],['¿Quiénes intervinieron?','El MRTA, el Ejército y los pobladores de Molinos y Huertas.']],
+        [['¿Cómo afectó a la población?','Hubo allanamientos sin orden judicial en pueblos vecinos como Huertas y campesinos desaparecidos.'],['¿Por qué importa?','Distingue la defensa legítima de la población de las violaciones de derechos humanos: el Estado de derecho tiene un límite infranqueable.']]],
+  npcs:[
+   {n:'Poblador de Huertas',r:'Vecino del valle de Jauja',x:90,y:112,c:'#52796f',h:'#2f3e46',l:['En abril de 1989, una columna armada del MRTA se desplazaba por esta ruta hacia Tarma. El enfrentamiento en Molinos fue muy intenso.','Después del combate hubo allanamientos sin orden judicial en pueblos vecinos como Huertas y campesinos desaparecidos.']},
+   {n:'Jurista de Derechos Humanos',r:'Análisis Constitucional · Cap. 2.7',x:210,y:116,c:'#c9a227',h:'#1d2d44',l:['El Estado tiene el deber constitucional de proteger a la población y repeler incursiones armadas como la del MRTA en Molinos.','Pero el límite es infranqueable: una vez que un combatiente se rinde o se trata de civiles desarmados, ejecutar o desaparecer personas es un crimen.']}],
+  docs:[
+   {id:'d4_1',t:'Crónica del 28 de abril de 1989',x:72,y:150,x2:'En Molinos (Jauja), el Ejército interceptó y derrotó a una columna de 67 miembros del MRTA. El informe documenta la ejecución de integrantes ya rendidos.'},
+   {id:'d4_2',t:'Artículo 3 Común · Convenios de Ginebra',x:245,y:148,x2:'Prohíbe en todo tiempo y lugar los atentados contra la vida, las ejecuciones sin juicio previo y la tortura contra personas fuera de combate o población civil.'}],
+  mg:{name:'DECISIONES Y DERECHOS',
+   ins:'Tres decisiones, una balanza. Elige la actuación compatible con los derechos humanos, el debido proceso y la protección de la población civil para inclinar la balanza hacia el Estado de derecho.',
+   sc:[
+    {p:'Situación 1: Una columna armada ingresa a una provincia amenazando con tomar una ciudad.',c:['Las fuerzas del orden intervienen dentro del marco constitucional para proteger a la población civil.','Se suspenden indefinidamente todos los derechos fundamentales y se permite ejecutar sospechosos sin juicio.'],a:0,e:'La defensa de la población frente a grupos armados es legítima siempre que se sujete a la Constitución y la ley.'},
+    {p:'Situación 2: Un grupo de combatientes depone las armas y queda herido o rendido tras el enfrentamiento.',c:['Se les ejecuta en el lugar para evitar procesos judiciales.','Se respeta su vida e integridad física y se les pone a disposición de la justicia con debido proceso.'],a:1,e:'El Derecho Internacional Humanitario y la Constitución prohíben absolutamente ejecutar a personas rendidas o fuera de combate.'},
+    {p:'Situación 3: Se realizan operativos en comunidades campesinas cercanas como Huertas tras el combate.',c:['Se respetan las garantías individuales, evitando detenciones arbitrarias y desapariciones de civiles.','Se detiene y desaparece a pobladores sin orden judicial ni registro oficial.'],a:0,e:'En Molinos y Huertas, los allanamientos sin orden judicial y desapariciones de civiles constituyeron graves violaciones al Estado de derecho.'}],
+   exp:'La defensa legítima de la población y el respeto de los derechos humanos no se oponen: el Estado de derecho exige ambos, incluso frente a quienes atacan.'}},
+{ id:4,code:'Cap. 2.8',title:'Los Pueblos Asháninkas',theme:'amazon',audio:'amazon',
+  subtitle:'Selva Central (Cuencas del Ene y Tambo) · Cautiverio, dignidad y Gran Marcha',
+  fragmentName:'Fragmento V: Nosháninka y Dignidad Amazónica',badge:'Protector de los Pueblos Amazónicos',
+  summary:'La violencia causó cerca de 6,000 muertes asháninkas y el reclutamiento forzado de niños. El PCP-SL prohibió llamarse «nosháninka» (hermano) o celebrar fiestas tradicionales. Entre 1990 y 1994, las rondas asháninkas, la CART y la Gran Marcha Asháninka liberaron a miles de cautivos.',
+  expo:[[['¿Dónde ocurrió?','Cuencas de los ríos Ene y Tambo, en Satipo, Selva Central.'],['¿En qué contexto?','El PCP-SL bloqueó ríos y destruyó entre 30 y 40 comunidades, manteniendo cautivos en el monte a cerca de 10,000 asháninkas y nomatsiguengas.']],
+        [['¿Qué sucedió?','Prohibió llamarse «nosháninka» (hermano), cambió nombres, prohibió el masato y las fiestas, y reclutó a niños de 10 a 15 años.'],['¿Quiénes intervinieron?','Los pueblos asháninka y nomatsiguenga, la CART, la ARPI, las rondas asháninkas y el PCP-SL.']],
+        [['¿Cómo afectó a la población?','Cerca de 6,000 muertes asháninkas y un ataque directo a su idioma, su identidad y sus lazos familiares.'],['¿Por qué importa?','Pablo Santoma renunció a escapar para evitar que asesinaran a su custodio indígena y a su familia: un símbolo de solidaridad y dignidad.']]],
+  npcs:[
+   {n:'Dirigente de la CART',r:'Central Asháninka del Río Tambo',x:90,y:102,c:'#2d6a4f',h:'#9c6644',l:['Sendero prohibió que nos llamáramos «nosháninka» (hermano), nos cambió los nombres, prohibió el masato y secuestró niños de 10 a 15 años.','En septiembre de 1990 formamos el Ejército Asháninka en el río Tambo y con la Gran Marcha Asháninka rescatamos a nuestras familias.']},
+   {n:'Cronista de Cutivireni',r:'Memoria de Pablo Santoma',x:220,y:142,c:'#b5838d',h:'#6d6875',l:['En 1990, el dirigente Pablo Santoma participó en el congreso del río Tambo que rechazó a Sendero Luminoso. Capturado en Anapati, tuvo ocasión de escapar cuando sus guardias se descuidaron.','Pero decidió quedarse para evitar que asesinaran en represalia al indígena que lo custodiaba y a su familia. Fue ejecutado, quedando como símbolo de solidaridad y dignidad.']}],
+  docs:[
+   {id:'d5_1',t:'Testimonio de Pablo Santoma (1990)',x:60,y:152,x2:'Cap. 2.8, p. 252: Pablo Santoma renunció a escapar en Anapati para salvar la vida de su custodio indígena y su familia, convirtiéndose en símbolo ético frente al terror.'},
+   {id:'d5_2',t:'Crónica de Cutivireni y Kirigueti (1991)',x:262,y:104,x2:'Contrastada con «Guerreros en el paraíso» de Mariano Gagnon: relata el asedio a la misión de Cutivireni y el rescate aéreo de 169 indígenas hacia Kirigueti en septiembre de 1991.'}],
+  mg:{name:'MAPA DE LA MEMORIA AMAZÓNICA',
+   ins:'Relaciona cada lugar de la Selva Central con el acontecimiento histórico que ocurrió allí: arrastra cada acontecimiento hasta su marcador en el mapa (esquemático, no a escala).',
+   pairs:[['Río Tambo (septiembre de 1990)','Congreso comunal y creación del Ejército Asháninka tras el asesinato de líderes.',70,62],['Anapati (1990)','Captura y sacrificio solidario del dirigente Pablo Santoma para salvar a su custodio.',33,56],['Cutivireni y Kirigueti (1991)','Asedio senderista a la misión y rescate aéreo de 169 indígenas.',28,22],['Tahuantinsuyo / Satipo (agosto de 1993)','Masacre cometida por Sendero Luminoso contra comunidades nativas.',76,86]],
+   exp:'Las cuencas del Ene y Tambo sufrieron cautiverio masivo y destrucción cultural, pero la organización indígena (CART, ARPI y rondas asháninkas) lideró la liberación territorial.'}},
+{ id:5,code:'Cap. 2.13',title:'Huaycán (Lima)',theme:'urban',audio:'urban',
+  subtitle:'Periferia Urbana · Autogestión vecinal, Pascuala Rosado y tensiones de la militarización',
+  fragmentName:'Fragmento VI: La Fuerza de la Comunidad Autogestionaria',badge:'Constructor de Ciudadanía Democrática',
+  summary:'Huaycán demostró que la organización vecinal democrática resiste al terror mejor que la imposición autoritaria. Sin embargo, tras instalarse una base militar en 1992, los vecinos también sufrieron rastrillajes, detenciones arbitrarias y clientelismo que debilitó la solidaridad vecinal.',
+  expo:[[['¿Dónde ocurrió?','Huaycán, en Ate Vitarte, Lima.'],['¿En qué contexto?','Fundada en 1984 como Comunidad Autogestionaria, con Unidades Comunales de Vivienda (UCV).']],
+        [['¿Qué sucedió?','Asambleas, ollas comunes, faenas y voto secreto en ánforas frenaron la infiltración de Sendero Luminoso.'],['¿Quiénes intervinieron?','Vecinos organizados, dirigentes como Pascuala Rosado, el PCP-SL y, desde 1992, una base militar.']],
+        [['¿Cómo afectó a la población?','La militarización trajo rastrillajes y detenciones arbitrarias, y el clientelismo debilitó la solidaridad vecinal.'],['¿Por qué importa?','Demuestra que la organización democrática resiste mejor al terror que la imposición autoritaria.']]],
+  npcs:[
+   {n:'Dirigenta de UCV',r:'Comunidad Autogestionaria de Huaycán',x:90,y:114,c:'#e07a5f',h:'#3d405b',l:['Desde 1984 nos organizamos en Unidades Comunales de Vivienda (UCV), faenas, ollas comunes y asambleas con voto secreto en ánforas.','Esa democracia directa frenó a Sendero Luminoso, aunque asesinaron a líderes valientes como Pascuala Rosado el 6 de marzo de 1996.']},
+   {n:'Vecino de Zona Alta',r:'Testimonio urbano · Cap. 2.13',x:215,y:120,c:'#5c6b73',h:'#253237',l:['Cuando instalaron la base militar en 1992 hubo rastrillajes y detenciones arbitrarias; muchos sentían temor ante los abusos y la ayuda alimentaria se volvió clientelista.','Aprendimos que la seguridad verdadera nace de la participación ciudadana con derechos, no del miedo.']}],
+  docs:[
+   {id:'d6_1',t:'Libro de Actas de las UCV (1984–1991)',x:68,y:152,x2:'Registra cómo las asambleas vecinales, las comunidades cristianas de base y la autogestión democrática aislaron las marchas relámpago y amenazas de Sendero Luminoso.'},
+   {id:'d6_2',t:'Memoria de Pascuala Rosado (6 marzo 1996)',x:250,y:152,x2:'Dirigenta vecinal emblemática de Huaycán asesinada por Sendero Luminoso por defender la autonomía democrática y el desarrollo pacífico de su comunidad.'}],
+  mg:{name:'ASAMBLEA CIUDADANA EN HUAYCÁN',
+   ins:'Eres parte de la asamblea vecinal. Cada decisión correcta suma vecinos y llena las barras de Participación, Solidaridad y Derechos. Al final, emite tu voto secreto arrastrando la cédula al ánfora.',
+   sc:[
+    {p:'Punto 1: Un grupo armado intenta imponer mandos sin elección y amenaza a los dirigentes vecinales.',c:['Convocar asamblea general con voto secreto en ánforas para ratificar a las autoridades elegidas por los vecinos.','Disolver las Unidades Comunales de Vivienda y obedecer por temor.'],a:0,e:'La participación deliberativa y el voto secreto en las UCV fueron el principal escudo democrático de Huaycán.'},
+    {p:'Punto 2: Gestión de comedores populares y faenas comunales en medio de la crisis económica.',c:['Condicionar los alimentos a favores políticos o silencio frente a abusos.','Mantener la gestión solidaria y transparente como un derecho ciudadano de toda la comunidad.'],a:1,e:'El Cap. 2.13 advierte cómo el clientelismo quebró la solidaridad vecinal al convertir un derecho en favor condicionado.'},
+    {p:'Punto 3: Detenciones arbitrarias durante rastrillajes nocturnos en el asentamiento.',c:['Organizar comisiones vecinales y redes con defensorías e Iglesia para exigir debido proceso y respeto a la integridad.','Estigmatizar («terruquear») a los vecinos de las zonas más pobres sin pruebas.'],a:0,e:'La defensa organizada de los derechos ciudadanos protege a la población frente a toda arbitrariedad.'}],
+   exp:'Huaycán muestra que la organización ciudadana (asambleas, voto secreto y solidaridad) protege la democracia y los derechos incluso en contextos de violencia.'}},
+{ id:6,code:'Cap. 2.21',title:'Universidad Nacional del Centro del Perú',theme:'university',audio:'uni',
+  subtitle:'Huancayo · Autonomía universitaria, desapariciones de estudiantes y memoria',
+  fragmentName:'Fragmento VII: Verdad y Justicia en las Aulas',badge:'Guardián de la Autonomía y la Memoria',
+  summary:'El Cap. 2.21 contrasta el informe de la CVR con el reporte de Amnistía Internacional (noviembre de 1992): ambos confirman al menos 26 estudiantes desaparecidos tras ser detenidos y denuncian impunidad judicial, mientras la Pastoral Universitaria y las madres lucharon por la verdad.',
+  expo:[[['¿Dónde ocurrió?','Universidad Nacional del Centro del Perú (UNCP), Huancayo, Junín.'],['¿En qué contexto?','Sendero Luminoso y el MRTA buscaron controlar el comedor universitario y el Consejo Universitario.']],
+        [['¿Qué sucedió?','Fue asesinado el vicerrector Jaime Cerrón (1990). En 1991, el DL 726 eliminó la autonomía universitaria y permitió instalar una base militar en el campus.'],['¿Quiénes intervinieron?','Estudiantes, docentes, familias, la Pastoral Universitaria, el PCP-SL, el MRTA y las fuerzas de seguridad.']],
+        [['¿Cómo afectó a la población?','En 1992 hubo un pico de desapariciones: al menos 26 estudiantes desaparecidos tras ser detenidos, con impunidad judicial.'],['¿Por qué importa?','La CVR y Amnistía Internacional (AMR 46/053/1992) coinciden; y persiste el estigma del «terruqueo» contra estudiantes de universidades públicas.']]],
+  npcs:[
+   {n:'Sra. María (Madre de Estudiante)',r:'Familiar de víctima · Huancayo',x:90,y:116,c:'#8d6e63',h:'#3e2723',l:['En 1992 detuvieron a nuestros hijos universitarios sin orden judicial. Fui al cuartel a suplicar que me mostraran a mi hijo y me respondieron: «Se va o le disparo».','Otros cuerpos aparecieron en bolsas negras cerca del río Mantaro. Nunca dejamos de buscar justicia para que esto no vuelva a suceder.']},
+   {n:'Miembro de Pastoral Universitaria',r:'Comunidad UNCP · Cap. 2.21',x:210,y:116,c:'#457b9d',h:'#1d3557',l:['Sendero prohibió los cortamontes, fiestas de cachimbos y el debate libre, e incluso asesinó al vicerrector Jaime Cerrón en 1990. Luego el DL 726 eliminó la autonomía universitaria.','Desde Bienestar y Pastoral Universitaria, junto con estudiantes que se negaron a firmar tachas injustas, defendimos la dignidad y la vida.']}],
+  docs:[
+   {id:'d7_1',t:'Contraste: CVR vs. Amnistía Internacional (1992)',x:65,y:152,x2:'Ambos confirman al menos 26 estudiantes de la UNCP desaparecidos en 1992 e impunidad judicial. Amnistía Internacional (AMR 46/053/1992) registra al menos 19 hallados muertos responsabilizando a fuerzas de seguridad; la CVR recoge la cifra de 14 de la prensa local y las hipótesis policiales de encubrimiento.'},
+   {id:'d7_2',t:'Estatuto de 1984 y Decreto Legislativo 726',x:250,y:150,x2:'Mientras el Estatuto de 1984 fortaleció la democracia con voto universal, el DL 726 (1991) permitió el ingreso militar permanente al comedor de la UNCP.'}],
+  mg:{name:'EL EXPEDIENTE UNIVERSITARIO',
+   ins:'Reconstruye el expediente: clasifica cada hallazgo según la fuente que lo respalda (CVR, Amnistía Internacional o ambas). Después, estampa el sello sobre el efecto del Decreto Legislativo 726.',
+   cards:[
+    {t:'Al menos 26 estudiantes desaparecieron tras ser detenidos en 1992.',k:'B',e:'Ambas fuentes lo confirman.'},
+    {t:'Impunidad judicial: denuncias archivadas o encubiertas, sin sanción a los responsables.',k:'B',e:'Tanto la CVR como Amnistía Internacional denuncian la impunidad.'},
+    {t:'Al menos 19 estudiantes hallados muertos, con responsabilidad atribuida a fuerzas de seguridad.',k:'A',e:'Es el registro de Amnistía Internacional (AMR 46/053/1992).'},
+    {t:'Recoge la cifra de 14 de la prensa local y las hipótesis policiales de encubrimiento.',k:'C',e:'Es el tratamiento que hace el Cap. 2.21 de la CVR.'},
+    {t:'Asesinato del vicerrector Jaime Cerrón (1990) y presión senderista sobre el comedor y el Consejo Universitario.',k:'C',e:'Es parte del contexto que desarrolla el Cap. 2.21 de la CVR.'},
+    {t:'Persiste el estigma («terruqueo») contra estudiantes y egresados de universidades públicas de provincia.',k:'C',e:'La CVR conecta la fractura social de los años 80–90 con el prejuicio que persiste.'}],
+   st:{p:'Sello final · Folio B (marco normativo, 1991): ¿qué efecto tuvo el Decreto Legislativo 726 en la UNCP?',c:['Amplió las becas internacionales y protegió la autonomía del campus.','Eliminó la autonomía universitaria y permitió instalar una base militar en el comedor de la UNCP.'],a:1,e:'El DL 726 permitió bases militares en universidades, coincidiendo con el incremento de detenciones y desapariciones.'},
+   exp:'Contrastar fuentes permite confiar en lo que coincide y explicar lo que difiere. Que la CVR y Amnistía Internacional confirmen al menos 26 desapariciones, y que el DL 726 haya eliminado la autonomía universitaria, muestra por qué proteger la autonomía y exigir verdad y justicia sigue siendo necesario.'}}
+];
+
+const BOSS={
+ p1:[
+  {s:'Alrededor del 75 % de las víctimas fatales registradas por la CVR tenía el quechua u otra lengua originaria como lengua materna.',a:true,e:'Verdadero. Las conclusiones generales de la CVR confirman la profunda desigualdad ciudadana que golpeó más a campesinos quechuahablantes e indígenas amazónicos.'},
+  {s:'En Uchuraccay (1983), la violencia afectó únicamente a ocho periodistas y ningún comunero perdió la vida posteriormente.',a:false,e:'Falso. Tras la muerte de los ocho periodistas, represalias cruzadas causaron la muerte de 135 comuneros y el despoblamiento de Uchuraccay por diez años.'},
+  {s:'En Huaycán, la organización vecinal democrática mediante Unidades Comunales de Vivienda (UCV) y asambleas ayudó a frenar la infiltración de Sendero Luminoso.',a:true,e:'Verdadero. La autogestión democrática y el voto secreto fueron clave frente al autoritarismo subversivo.'},
+  {s:'Durante un estado de emergencia constitucional, el Estado queda autorizado a practicar torturas y desapariciones forzadas.',a:false,e:'Falso. Incluso bajo regímenes de excepción, la Constitución y los tratados internacionales prohíben absolutamente la tortura, la desaparición forzada y la ejecución extrajudicial.'}],
+ p2:[
+  {q:'Ante el dilema de una comunidad presionada tanto por grupos subversivos como por abusos militares, ¿qué vía protege mejor la dignidad y el Estado de derecho?',o:['Someterse al régimen totalitario de los grupos armados para evitar represalias.','La organización comunal autónoma bajo autoridades legítimas, articulando redes de solidaridad e instituciones defensoras de derechos humanos.','Aceptar la impunidad judicial y el silencio para no reabrir heridas.'],a:1,e:'Inspirada en Huaycán y las federaciones asháninkas (CART), la organización autónoma articulada con redes de derechos humanos protege sin validar el terror ni la arbitrariedad.'},
+  {q:'¿Por qué un fin político proclamado (como «luchar por los pobres») jamás justifica vulnerar la vida y los derechos fundamentales?',o:['Porque cuando los métodos destruyen la vida y dignidad de las mismas personas a quienes se dice defender, el proyecto se convierte en tiranía.','Porque los derechos humanos solo aplican en las grandes capitales.','Porque las autoridades comunales no forman parte del Estado.'],a:0,e:'Según la DUDH (art. 3) y la Constitución del Perú (art. 2), la vida y el debido proceso son inviolables bajo cualquier circunstancia.'},
+  {q:'¿Qué paradigma social fortalece una convivencia democrática y una cultura de paz en la escuela y el país?',o:['El paradigma autoritario basado en la imposición y el «terruqueo».','El paradigma democrático y de cultura de paz, sustentado en la participación deliberativa, el respeto intercultural y la mediación empática.','El clientelismo que condiciona los derechos a favores políticos.'],a:1,e:'La participación deliberativa, el respeto a las minorías y la memoria crítica consolidan la cultura de paz.'}],
+ book:[['El Campo Ayacuchano','17 de mayo de 1980: quema de ánforas en Chuschi'],['Chungui y Oreja de Perro','Perdió el 47,5 % de su población (1981–1993)'],['Uchuraccay','135 comuneros muertos y diez años de despoblamiento'],['Molinos (Jauja)','28 de abril de 1989: columna de 67 miembros del MRTA'],['Pueblos Asháninkas','Pablo Santoma renuncia a escapar en Anapati (1990)'],['Huaycán','6 de marzo de 1996: asesinato de Pascuala Rosado'],['UNCP (Huancayo)','DL 726 y al menos 26 estudiantes desaparecidos (1992)']],
+ fin:{q:'Frente a quienes sostienen «eso ya pasó, mejor olvidarlo», ¿cuál es la postura ética de la memoria histórica?',o:['Recordar no es vivir en el rencor: es reconocer la dignidad de las víctimas, exigir justicia y garantizar que nunca más se repita.','Olvidar garantiza automáticamente la reconciliación sin necesidad de justicia.','La memoria solo interesa a los historiadores profesionales.'],a:0,e:'La memoria histórica combate la impunidad, erradica prejuicios como el «terruqueo» y fortalece la ciudadanía democrática.'}
+};
+
+const TIMELINE=[
+ ['17 mayo 1980','Chuschi: quema de ánforas (inicio de la lucha armada del PCP-SL)',0],
+ ['1982','Masacre de Santa Carmen de Rumichaca (Chungui)',1],
+ ['Enero 1983','Uchuraccay: ocho periodistas y luego 135 comuneros asesinados',2],
+ ['1984','Fundación de la Comunidad Autogestionaria de Huaycán',5],
+ ['Agosto 1985','Masacre de Llocllapampa (Accomarca)',0],
+ ['1987','Giro humanitario del Mayor «Ayacuchano» en Chungui',1],
+ ['28 abril 1989','Enfrentamiento de Molinos (Jauja)',3],
+ ['1990','Pablo Santoma en Anapati; asesinato del vicerrector Jaime Cerrón',4],
+ ['1991','DL 726 y asedio de Cutivireni; rescate de 169 indígenas a Kirigueti',4],
+ ['1992','Desapariciones de estudiantes de la UNCP',6],
+ ['10 oct. 1993','Retorno a Uchuraccay',2],
+ ['6 marzo 1996','Asesinato de Pascuala Rosado en Huaycán',5]
+];
+
+/* ============================== ESTADO ============================== */
+const KEY='ecos_memoria_v2';
+const blank=()=>({lvl:0,done:Array(7).fill(false),mg:Array(7).fill(false),docs:{},npcs:{},score:0,name:'Estudiante Investigador(a)',boss:false});
+let st=blank();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}refreshCont();}
+function load(){try{const r=localStorage.getItem(KEY);if(!r)return false;const p=JSON.parse(r);if(p&&Array.isArray(p.done)){st=Object.assign(blank(),p);return true;}}catch(e){}return false;}
+function hasSave(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
+function refreshCont(){$('bCont').disabled=!hasSave();}
+
+/* ============================== CANVAS Y CÁMARA ============================== */
+const stage=$('stage'),cv=$('cv'),c=cv.getContext('2d');
+const S=document.createElement('canvas');S.width=320;S.height=180;const g=S.getContext('2d');
+let vig=null;
+function layout(){
+  const ww=innerWidth,wh=innerHeight;let w=ww,h=w*9/16;if(h>wh){h=wh;w=h*16/9;}
+  stage.style.width=w+'px';stage.style.height=h+'px';cv.width=Math.round(w);cv.height=Math.round(h);c.imageSmoothingEnabled=false;
+  stage.style.setProperty('--fs',Math.max(11,Math.min(w/42,h/14))+'px');document.documentElement.style.setProperty('--fs',Math.max(11,Math.min(w/42,h/14))+'px');
+  vig=document.createElement('canvas');vig.width=cv.width;vig.height=cv.height;const v=vig.getContext('2d');
+  const gr=v.createRadialGradient(cv.width/2,cv.height/2,cv.height*.35,cv.width/2,cv.height/2,cv.width*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');v.fillStyle=gr;v.fillRect(0,0,cv.width,cv.height);
+}
+addEventListener('resize',layout);layout();
+function present(cam){
+  const z=cam[2],vw=320/z,vh=180/z,sx=clamp(cam[0]-vw/2,0,320-vw),sy=clamp(cam[1]-vh/2,0,180-vh);
+  c.imageSmoothingEnabled=false;c.drawImage(S,sx,sy,vw,vh,0,0,cv.width,cv.height);
+  if(vig)c.drawImage(vig,0,0);
+}
+function camAt(k,t){
+  if(t<=k[0][0])return[k[0][1],k[0][2],k[0][3]];
+  for(let i=0;i<k.length-1;i++){if(t<k[i+1][0]){const u=ease(clamp((t-k[i][0])/(k[i+1][0]-k[i][0]),0,1));return[lerp(k[i][1],k[i+1][1],u),lerp(k[i][2],k[i+1][2],u),lerp(k[i][3],k[i+1][3],u)];}}
+  const l=k[k.length-1];return[l[1],l[2],l[3]];
+}
+
+/* ============================== PRIMITIVAS PIXEL ============================== */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const th2=n=>('0'+Math.round(clamp(n,0,255)).toString(16)).slice(-2);
+const mixc=(a,b,t)=>{const A=hex(a),B=hex(b);t=clamp(t,0,1);return'#'+th2(lerp(A[0],B[0],t))+th2(lerp(A[1],B[1],t))+th2(lerp(A[2],B[2],t));};
+const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
+function disc(x,y,r,col){g.fillStyle=col;for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy)));g.fillRect(Math.round(x-w),Math.round(y+dy),w*2+1,1);}}
+function sky(top,bot,y0=0,y1=130){const n=Math.max(2,Math.ceil((y1-y0)/3));for(let i=0;i<n;i++)R(0,y0+i*3,320,3,mixc(top,bot,i/(n-1)));}
+function ridge(base,amp,col,f,seed,off=0){g.fillStyle=col;for(let x=0;x<320;x++){const u=(x+off)*f+seed;const h=Math.round(base-amp*(.5+.32*Math.sin(u)+.18*Math.sin(u*2.7+seed*1.7)+.1*Math.sin(u*6.1)));g.fillRect(x,h,1,181-h);}}
+function person(x,y,col,o={}){const s=o.sil,sk=s||o.skin||'#d9a07a',lg=s||o.leg||'#222a3a',a=Math.sin(o.walk||0)>0?1:0;x=Math.round(x);y=Math.round(y);
+  R(x-1,y-12,3,3,sk);if(o.hat)R(x-2,y-13,5,2,s||o.hat);R(x-2,y-9,5,6,s||col);
+  if(o.up){R(x-3,y-11,1,3,s||col);R(x+3,y-11,1,3,s||col);}else{R(x-3,y-8,1,4,s||col);R(x+3,y-8,1,4,s||col);}
+  R(x-2,y-3,2,3-(a?1:0),lg);R(x,y-3,2,3-(a?0:1),lg);}
+function mini(x,y,col,sk='#d9a07a'){x=Math.round(x);y=Math.round(y);R(x,y-6,2,2,sk);R(x,y-4,2,3,col);R(x,y-1,1,1,'#222');R(x+1,y-1,1,1,'#222');}
+function house(x,y,w,h,wall,roof,o={}){R(x,y-h,w,h,wall);const rh=o.rh||Math.max(4,Math.round(w/3));for(let i=0;i<rh;i++){const rw=Math.round((w+4)*(i+1)/rh);R(x+w/2-rw/2,y-h-rh+i,rw,1,roof);}
+  R(x+w/2-1,y-5,3,5,o.door||'#2a1a10');if(w>16&&!o.nowin){R(x+3,y-h+3,3,3,o.win||'#2b3a55');R(x+w-6,y-h+3,3,3,o.win||'#2b3a55');}}
+function pine(x,y,h,c1='#1d4a36',c2='#2c6a4a'){R(x-1,y-4,2,4,'#4a3020');for(let i=0;i<h;i++){const w=Math.round((i+2)*.55+1);R(x-w/2,y-4-h+i,w,1,i%4<2?c1:c2);}}
+function euca(x,y,h){R(x-1,y-h,2,h,'#7a6a58');disc(x,y-h,6,'#4a6a3e');disc(x-3,y-h+2,4,'#5a7a48');disc(x+4,y-h+1,4,'#3e5e34');}
+function jtree(x,y,h,col='#1f5a3a'){R(x-1,y-h,3,h,'#4a3020');disc(x,y-h,h*.35+4,col);disc(x-6,y-h+4,h*.22+3,mixc(col,'#3a8a58',.4));disc(x+6,y-h+3,h*.24+3,mixc(col,'#0f3a24',.3));}
+function cloud(x,y,w,col,a){g.globalAlpha=a;R(x,y,w,3,col);R(x+4,y-2,w-10,3,col);R(x+8,y+3,w-14,2,col);g.globalAlpha=1;}
+function bird(x,y,t,col='#1a1a22'){const f=Math.sin(t*6)>0?1:0;R(x-3,y+f,3,1,col);R(x,y+f,3,1,col);R(x-1,y+1-f,2,1,col);}
+function fog(t,y,h,col,a,sp=6,seed=0){g.fillStyle=col;for(let i=0;i<6;i++){const x=((i*70+seed*31+t*sp)%400)-70;g.globalAlpha=a*(.6+.4*Math.sin(t*.5+i));g.fillRect(Math.round(x),Math.round(y+Math.sin(i*2+seed)*3),110,h);g.fillRect(Math.round(x+20),Math.round(y-2),70,h+3);}g.globalAlpha=1;}
+function rain(t,n,a=.5,col='#a8c0d8'){g.globalAlpha=a;g.fillStyle=col;for(let i=0;i<n;i++){const x=(rs(i)*340+t*30)%330,y=(rs(i+99)*190+t*170)%185;g.fillRect(Math.round(x),Math.round(y),1,4);}g.globalAlpha=1;}
+function dust(t,n,col='#e8d8b8',a=.5,sp=1){g.fillStyle=col;g.globalAlpha=a;for(let i=0;i<n;i++){const x=(rs(i+5)*330+t*(8+rs(i)*10)*sp)%330,y=(rs(i+50)*180+Math.sin(t+i)*4+180)%180;g.fillRect(Math.round(x),Math.round(y),1+(i%3===0),1);}g.globalAlpha=1;}
+function stars(t,n,ym=90){for(let i=0;i<n;i++){const b=Math.sin(t*2+i)>-.3?1:0;if(b)R(rs(i+7)*320,rs(i+70)*ym,1,1,i%5===0?'#ffe9a8':'#dfe8ff');}}
+function flame(x,y,t,s=1){const f=Math.sin(t*18+x)*.5+.5;R(x-s,y-3*s,2*s,3*s,'#e8651a');R(x-s/2,y-(5+f*2)*s,s+1,(3+f*2)*s,'#ffd060');}
+function ray(x0,y0,x1,y1,w,col,a){g.save();g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.moveTo(x0-w/2,y0);g.lineTo(x0+w/2,y0);g.lineTo(x1+w*2,y1);g.lineTo(x1-w*2,y1);g.closePath();g.fill();g.restore();}
+function smoke(x,y,t,col='#d8d8d8'){for(let i=0;i<5;i++){const k=(t*.35+i*.2)%1;g.globalAlpha=(1-k)*.5;R(x+Math.sin(t+i*2)*3+k*4,y-k*26,2+k*3,2+k*3,col);}g.globalAlpha=1;}
+function txt(s,x,y,col='#fff',sz=7,al='center'){g.font='bold '+sz+'px "Courier New",monospace';g.textAlign=al;g.fillStyle='#000';[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>g.fillText(s,x+d[0],y+d[1]));g.fillStyle=col;g.fillText(s,x,y);}
+function tint(col,a){g.globalAlpha=a;R(0,0,320,180,col);g.globalAlpha=1;}
+function riverPath(pts,w,col,hl){for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let k=0;k<=n;k++){const u=k/n,x=lerp(a[0],b[0],u)+Math.sin(u*6+i)*2,y=lerp(a[1],b[1],u);R(x-w/2,y-w/2,w,w,col);if(hl)R(x-w/4,y-w/2,w/2,1,hl);}}}
+function candle(x,y,t,s=1){R(x-s,y-5*s,2*s,5*s,'#f1e8d0');flame(x,y-5*s,t,s);g.globalAlpha=.25;disc(x,y-6*s,6*s,'#ffcc66');g.globalAlpha=1;}
+function ground(y,col,col2){R(0,y,320,181-y,col);if(col2)for(let i=0;i<60;i++)R(rs(i)*320,y+rs(i+9)*(180-y),2,1,col2);}
+const act=t=>t<3?0:t<7?1:t<11?2:3;
+
+/* ============================== ESCENAS CINEMATOGRÁFICAS ============================== */
+// CASO 1 — Campo ayacuchano: tonos tierra, montañas, neblina
+function C1(t){
+  const a=act(t);
+  if(a===0){
+    sky('#33243a','#f0b57c',0,125);const sy=100-Math.min(t,3)*2;disc(232,sy,14,'#fff0c0');disc(232,sy,10,'#ffe090');
+    ridge(112,50,'#9a6a58',.03,1,t*.8);ridge(128,44,'#744c40',.045,2.3,t*1.6);ridge(146,38,'#4d352e',.06,4.1,t*3);
+    ground(152,'#2e2019');fog(t,124,9,'#f6d6a8',.22,4,1);
+    cloud(40-t*2,28,40,'#f7d0a0',.5);cloud(200-t*2,20,50,'#f7d0a0',.4);bird(70+t*14,40,t);bird(95+t*14,48,t+1);dust(t,25,'#ffe0b0',.5);
+  }else if(a===1){
+    sky('#6b5a66','#f2c28a',0,100);ridge(100,40,'#8f6a55',.03,1.5,t);ridge(114,34,'#6a4a3a',.05,3,t*2);
+    const cols=['#8c7a3e','#a38a49','#6b7a3a','#9a8040'];for(let i=0;i<4;i++){R(0,112+i*17,320,17,cols[i]);R(0,112+i*17,320,2,'#4d3a22');}
+    house(24,134,24,13,'#d2b48c','#6e4630');house(250,152,26,14,'#d9bd94','#6e4630');
+    house(150,134,36,16,'#efe3cb','#8c3b2b');R(168,106,1,18,'#444');R(169,106,4,2,'#d9342b');R(169,108,4,2,'#fff');R(169,110,4,2,'#d9342b');
+    smoke(36,120,t);smoke(262,138,t+2);
+    for(let i=0;i<5;i++)person(40+((t*5+i*45)%240),128+(i%3)*18,['#a8402c','#3b7ea1','#c9a227','#6b8e23','#9c528b'][i],{walk:t*4+i,hat:'#5c3a21'});
+    for(let i=0;i<3;i++)mini(110+((t*7+i*14)%60),146,'#e8e0d0');
+    dust(t,30,'#fff0d0',.4);
+  }else if(a===2){
+    const k=clamp((t-7)/4,0,1);sky('#1c1218',mixc('#5a2a2a','#7a3a2a',k),0,120);ridge(110,40,'#2a1c1c',.035,2,t);ridge(130,32,'#1a1212',.05,4,t*2);
+    ground(138,'#1a1210');house(120,150,26,14,'#4a3a32','#2a1a16',{win:'#d9a040'});house(165,152,24,13,'#4a3a32','#2a1a16');
+    for(let i=0;i<7;i++){const sx=150+(i%4)*7,sy=165+(i>3?5:0);person(sx,sy,'#3a3a4a',{sil:'#0d0a10'});}
+    mini(148,168,'#0d0a10');mini(166,170,'#0d0a10');
+    const lx=-10+(t-7)*18;for(let i=0;i<5;i++){const x=lx+i*11;person(x,160+(i%2)*4,'#000',{sil:'#07050a',walk:t*5+i});flame(x+4,148+(i%2)*4,t+i,1);}
+    const rx=330-(t-7)*18;for(let i=0;i<5;i++){const x=rx-i*11;person(x,162-(i%2)*4,'#000',{sil:'#07050a',walk:t*5+i,hat:'#07050a'});R(x-3,148+(i%2)*(-4)+8,6,1,'#07050a');}
+    if(t>7.3&&t<10){R(60,150,10,9,'#5a3a22');R(60,150,10,2,'#7a5a32');txt('ÁNFORA',65,146,'#f4c44e',6);flame(63,150,t,2);flame(67,151,t+1,2);flame(65,149,t+2,2);g.globalAlpha=.3;disc(65,150,14,'#ff7a30');g.globalAlpha=1;}
+    tint('#401010',.15+.1*Math.sin(t*3));dust(t,30,'#c08060',.5,2);
+  }else{
+    sky('#070b1a','#1b2744',0,120);stars(t,60,100);disc(250,36,9,'#f2ecd0');disc(253,34,8,'#0a1022');
+    ridge(115,36,'#101830',.04,3,t*.5);ridge(135,30,'#0b1226',.055,5,t);ground(146,'#0a0f1c');
+    house(30,142,26,14,'#1a2236','#0e1424',{win:'#ffcc66'});R(38,134,4,3,'#ffcc66');g.globalAlpha=.25;disc(40,136,10,'#ffcc66');g.globalAlpha=1;
+    for(let i=0;i<7;i++){const p=(i*.12+(t-11)*.012);const x=300-p*260-i*6,y=165-p*30+(i%2)*3;person(x,y,'#000',{sil:'#05070d',walk:t*4+i});if(i%2===0)R(x+3,y-9,4,5,'#05070d');}
+    person(210,170,'#000',{sil:'#05070d',walk:t*3});R(205,160,3,5,'#05070d');
+    fog(t,150,8,'#556a9a',.15,3,3);dust(t,15,'#9ab0e0',.3);
+  }
+}
+// CASO 2 — Chungui: frío, verdes apagados
+function C2(t){
+  const a=act(t);
+  if(a===0){
+    sky('#5f7a74','#c6d3c2',0,120);cloud(20+t*2,24,60,'#e8efe6',.6);cloud(170+t*2,34,70,'#e8efe6',.5);
+    ridge(86,44,'#8fa89a',.03,1,t);ridge(106,50,'#6e8a7c',.04,2.7,t*1.5);ridge(128,52,'#4f6c60',.05,4.2,t*2.4);ridge(150,36,'#385248',.07,6.1,t*3);
+    riverPath([[0,172],[80,166],[170,171],[260,164],[320,168]],3,'#6a8ea0','#9fc0cc');fog(t,100,14,'#dfe8de',.25,3,1);fog(t,132,10,'#dfe8de',.2,5,4);dust(t,18,'#fff',.3);
+  }else if(a===1){
+    sky('#6f8a84','#d4ddca',0,90);ridge(96,38,'#7f9a8c',.03,2,t);ridge(110,30,'#566f62',.05,3.3,t*2);ground(116,'#58704a','#6b8a58');
+    for(let i=0;i<4;i++){R(0,120+i*14,320,2,'#3e5236');}
+    house(30,132,24,13,'#b49a6a','#8a7a3a');house(90,150,26,14,'#b49a6a','#8a7a3a');house(240,136,28,14,'#b49a6a','#8a7a3a');house(190,156,22,12,'#b49a6a','#8a7a3a');
+    smoke(42,118,t);smoke(250,122,t+1);
+    for(let i=0;i<4;i++){const x=20+((t*6+i*70)%300),y=132+(i%3)*14;person(x,y,['#9c528b','#6b8e23','#8c5a3a','#4a6a8a'][i],{walk:t*4+i});R(x-4,y-12,8,3,'#6a4a2a');}
+    person(122,150,'#c9a227',{walk:0});mini(132,152,'#9c528b');mini(138,152,'#6b8e23');fog(t,104,12,'#e8f0e6',.22,3,2);
+  }else if(a===2){
+    sky('#0c1a1e','#1f3a3a',0,120);ridge(100,44,'#10252a',.04,1,t*.4);ridge(125,40,'#0b1c20',.05,3,t);
+    for(let i=0;i<8;i++)pine(20+i*42,150+(i%2)*6,26+(i%3)*5,'#0a1a16','#10261f');
+    ground(150,'#0a1614');R(0,150,320,2,'#16302a');
+    for(let k=0;k<9;k++){const u=((k*.11+(t-7)*.03)%1.1);const x=10+u*270,y=170-u*80;if(k%3===2)mini(x,y,'#05080a','#05080a');else person(x,y,'#000',{sil:'#05080a',walk:t*3+k});if(k%3===1)R(x+3,y-9,5,5,'#05080a');}
+    rain(t,120,.45);rain(t*1.3,50,.3,'#6f90a0');const fl=Math.sin(t*1.7)>.97||(t>8.4&&t<8.5);if(fl)tint('#cfe8ff',.45);
+    fog(t,140,10,'#2a4a4a',.3,2,5);
+  }else{
+    const k=clamp((t-11)/3,0,1);sky(mixc('#2f4a4a','#7fa8a0',k),mixc('#a0b890','#f4dca0',k),0,120);disc(260,60-k*10,10,'#fff2c0');
+    ridge(92,44,'#7f9a8c',.03,1,t);ridge(112,46,'#5a7a6a',.045,2.8,t*1.2);ridge(134,40,'#3e5e50',.06,4,t*2);ground(142,'#4a6a3e','#5e8048');
+    ray(250,0,180,150,20,'#fff0b0',.18);ray(280,0,230,150,14,'#fff0b0',.12);
+    house(40,160,30,16,'#d8c8a0','#7a6a3a');house(70,168,22,13,'#d8c8a0','#7a6a3a');
+    R(170,120,2,32,'#6a4a2a');R(190,120,2,32,'#6a4a2a');R(170,120,22,2,'#6a4a2a');
+    house(210,160,40,18,'#efe6d0','#9a3b2a',{nowin:true});R(236,126,1,22,'#555');R(237,126,5,3,'#d9342b');R(237,129,5,3,'#fff');
+    person(260,100,'#e8e0d0',{up:true,walk:0});R(263,86,8,5,'#fff');
+    for(let i=0;i<6;i++)person(140+i*14-(t-11)*-3+((t-11)*6)%12,150+(i%2)*6,['#9c528b','#6b8e23','#4a6a8a','#c9a227'][i%4],{walk:t*4+i});
+    fog(t,128,9,'#f4ecd0',.2,2,7);dust(t,24,'#fff6d0',.5);
+  }
+}
+// CASO 3 — Uchuraccay: altoandino, cielo nublado
+function puna(gray,t){
+  const P=gray?{s1:'#8a8a8a',s2:'#b4b4b4',m1:'#9a9a9a',m2:'#777',m3:'#5f5f5f',g:'#6a6a6a'}:{s1:'#5d6d80',s2:'#b4c0c4',m1:'#9aa8b4',m2:'#6a7e8a',m3:'#5a6a50',g:'#7a7048'};
+  sky(P.s1,P.s2,0,110);ridge(84,40,P.m1,.03,1.2,t);ridge(100,40,P.m2,.045,2.4,t*1.4);ridge(124,34,P.m3,.06,3.6,t*2);ground(130,P.g,gray?'#888':'#9a9058');
+  for(let i=0;i<40;i++){const x=rs(i)*320,y=134+rs(i+8)*44;const sw=Math.sin(t*2+i)>0?1:0;R(x+sw,y-3,1,4,gray?'#999':'#b8a860');R(x+2,y-2,1,3,gray?'#8a8a8a':'#a89a50');}
+}
+function C3(t){
+  const a=act(t);
+  if(a===0){puna(false,t);for(let i=0;i<8;i++){const x=i*45,y=60-((i*13)%20);R(x,y,2,0,'#fff');}
+    g.globalAlpha=.9;[[40,52,58],[140,44,72],[230,56,64]].forEach(p=>{R(p[0],p[1],p[2],3,'#f0f4f8');R(p[0]+6,p[1]-2,p[2]-14,3,'#f0f4f8');});g.globalAlpha=1;
+    cloud(10+t*3,30,70,'#d8dee4',.7);cloud(190+t*3,22,80,'#d8dee4',.6);fog(t,108,12,'#dfe6ea',.3,4,2);bird(120+t*9,46,t);}
+  else if(a===1){puna(false,t);
+    [[40,160],[70,172],[210,150],[240,166],[270,152]].forEach((h,i)=>{R(h[0],h[1]-10,16,10,'#8a8070');for(let k=0;k<5;k++)R(h[0]-2+k,h[1]-15+k,20-k*2,1,'#a89868');R(h[0]+6,h[1]-5,3,5,'#2a2018');});
+    smoke(48,148,t,'#c8c8c8');
+    for(let i=0;i<9;i++){const x=(60+i*22+t*5)%300+10,y=140+(i%3)*10+Math.sin(t+i)*1;R(x,y-3,6,4,'#f2eee6');R(x+5,y-4,2,2,'#f2eee6');R(x,y,1,2,'#222');R(x+4,y,1,2,'#222');}
+    for(let i=0;i<3;i++){const x=(130+i*30+t*6)%320,y=150+i*6;R(x,y-8,4,8,'#b8946a');R(x+3,y-12,2,5,'#b8946a');R(x,y,1,3,'#5a4630');R(x+3,y,1,3,'#5a4630');}
+    person(90+((t*4)%40),152,'#b83a2e',{walk:t*4,hat:'#3a2a1a'});person(190,148,'#2a5a8a',{walk:0,hat:'#3a2a1a'});fog(t,116,10,'#dfe6ea',.22,5,3);}
+  else if(a===2){const k=clamp((t-7)/4,0,1);puna(false,t);tint('#101820',.15+k*.3);
+    [[40,160],[70,172],[250,160]].forEach(h=>{R(h[0],h[1]-10,16,10,'#6a6258');for(let q=0;q<5;q++)R(h[0]-2+q,h[1]-15+q,20-q*2,1,'#7a6a48');});
+    const px=-20+(t-7)*50;for(let i=0;i<8;i++){const x=px+i*10,y=112+Math.sin(x*.05)*1;mini(x,y,i%2?'#2a3a55':'#7a3a2a');}
+    R(0,118,320,1,'#00000033');
+    [[220,108],[236,108],[250,108]].forEach((q,i)=>mini(q[0],q[1]+(i%2),'#0a0d12','#0a0d12'));
+    if(t>8.4){const n=Math.min(8,Math.floor((t-8.4)*3));for(let i=0;i<n;i++)candle(100+i*14,170,t+i,1);txt('OCHO PERIODISTAS · ENERO DE 1983',160,152,'#f4c44e',7);}
+    if(t>10){R(40,60,50,36,'#e8e0c8');txt('INFORME 1983',65,72,'#2a2018',6);R(48,76,34,1,'#555');R(48,80,30,1,'#555');R(48,84,34,1,'#555');R(230,60,50,36,'#e8e0c8');txt('CVR 2003',255,72,'#2a2018',6);R(238,76,34,1,'#555');R(238,80,28,1,'#555');R(238,84,34,1,'#555');}
+    fog(t,118,10,'#8a9aa8',.2,3,5);}
+  else{const d=clamp(320-(t-11)*95,-5,320);puna(true,t);tint('#303030',.1);
+    g.save();g.beginPath();g.rect(d,0,321-d,180);g.clip();puna(false,t);
+    R(0,150,320,6,'#b09868');house(30,150,40,20,'#e8dcc4','#8c3b2b');R(48,118,1,16,'#444');R(49,118,5,3,'#d9342b');R(49,121,5,3,'#fff');
+    R(110,128,3,30,'#5a4630');R(150,128,3,30,'#5a4630');R(106,124,54,3,'#d98a2e');R(106,127,54,2,'#f4c44e');R(120,146,26,10,'#8a5a32');
+    R(200,100,2,50,'#5a5a5a');R(190,100,22,1,'#5a5a5a');for(let i=0;i<5;i++)person(70+i*28,160+(i%2)*6,['#b83a2e','#2a5a8a','#6b8e23','#c9a227','#9c528b'][i],{walk:t*3+i,hat:'#3a2a1a'});
+    g.restore();R(d,0,2,180,'#f4c44e');g.globalAlpha=.25;R(d-4,0,10,180,'#f4c44e');g.globalAlpha=1;
+    if(t>11.8&&d<200)txt('MITO: AISLAMIENTO',70,40,'#ddd',7);if(d<160)txt('CVR: VÍNCULOS CON EL ESTADO Y EL MERCADO',240,40,'#f4c44e',6);}
+}
+// CASO 4 — Molinos: sierra central sobria
+function balanza(x,y,tilt){R(x-1,y,3,40,'#c9a227');R(x-14,y+40,29,3,'#c9a227');for(let k=-32;k<=32;k++)R(x+k,y-Math.round(k*tilt),1,2,'#f4c44e');
+  const lx=x-32,ly=y+32*tilt,rx=x+32,ry=y-32*tilt;[[lx,ly],[rx,ry]].forEach(p=>{R(p[0]-1,p[1],1,16,'#c9a22788');R(p[0]+1,p[1],1,16,'#c9a22788');R(p[0]-10,p[1]+16,22,3,'#f4c44e');});
+  R(lx-5,ly+8,4,8,'#4caf50');R(lx,ly+10,4,6,'#2d6a4f');R(lx+4,ly+9,3,7,'#6b8e23');R(rx-5,ry+8,10,8,'#f5f0e6');R(rx-5,ry+8,1,8,'#7a4e08');}
+function C4(t){
+  const a=act(t);
+  if(a===0){sky('#6a8aa6','#f0e2c0',0,100);disc(60,34,8,'#fff4c8');cloud(120+t*2,30,50,'#fff',.6);ridge(84,30,'#8a9aa6',.03,1,t*.5);ridge(100,34,'#6a7e72',.04,2.2,t);
+    for(let i=0;i<14;i++){const y=104+i*5;const w=60+i*10;for(let x=0;x<320;x+=w/2){const cc=['#8a9a4a','#a89a52','#6a8a3e','#b08c50','#789048'][(i+Math.floor(x/w))%5];R(x+(i%2)*10,y,w/2-1,5,cc);}}
+    house(180,136,18,10,'#e8dcc4','#8c3b2b',{nowin:true});R(196,114,6,22,'#e8dcc4');R(197,110,4,4,'#c9a227');house(150,142,16,9,'#d8c8a8','#7a3a2a',{nowin:true});house(210,142,20,10,'#d8c8a8','#7a3a2a',{nowin:true});
+    euca(40,150,26);euca(120,160,22);euca(270,150,28);dust(t,16,'#fff4d0',.4);}
+  else if(a===1){sky('#7a9ab4','#ecdcb8',0,90);ridge(96,36,'#7a8a86',.035,3,t);ridge(110,28,'#5a7058',.05,1,t*2);ground(116,'#7a8a50');R(0,150,320,14,'#8a7a62');R(0,153,320,1,'#6a5a46');
+    house(40,138,26,15,'#efe3cb','#8c3b2b');house(250,136,30,16,'#d8c8a8','#7a3a2a');R(150,118,12,20,'#d8c8a8');R(150,110,12,8,'#e8dcc4');R(154,112,4,5,'#222');R(155,100,2,10,'#c9a227');
+    euca(100,150,30);euca(210,150,32);euca(290,148,26);
+    const tx=(t*30)%380-40;R(tx,142,26,10,'#b8402e');R(tx+18,138,9,6,'#b8402e');R(tx+20,139,6,3,'#8ac0e0');disc(tx+5,153,3,'#222');disc(tx+20,153,3,'#222');
+    for(let i=0;i<4;i++)person(70+i*40+Math.sin(t+i)*4,170+(i%2)*4,['#a8402c','#3b7ea1','#c9a227','#6b8e23'][i],{walk:t*3+i,hat:'#5c3a21'});dust(t,18,'#ffe8c0',.4);}
+  else if(a===2){const k=clamp((t-7)/4,0,1);sky('#4a5662','#a89a86',0,110);ridge(92,34,'#5a6258',.03,1,t);ridge(112,40,'#464e44',.045,2,t*1.5);ground(126,'#4a5238','#586040');
+    for(let i=0;i<22;i++){const x=-10+(t-7)*16+i*8,y=124+Math.sin(i*.4)*2;mini(x,y,'#14161a','#14161a');}
+    for(let i=0;i<10;i++){const x=330-(t-7)*6-i*9,y=118+(i%3)*2;mini(x,y,'#0e1014','#0e1014');R(x,y-8,3,2,'#0e1014');}
+    for(let i=0;i<8;i++){if(Math.sin(t*20+i*3)>.7)R(150+rs(i+Math.floor(t*6))*60,116+rs(i)*12,2,2,'#ffe27a');}
+    g.globalAlpha=.35+k*.2;for(let i=0;i<5;i++)disc(130+i*18+Math.sin(t+i)*4,126-i%2*4,12+i%3*3,'#9a8a72');g.globalAlpha=1;tint('#202830',k*.25);txt('28 DE ABRIL DE 1989',160,166,'#f4c44e',8);}
+  else{const k=clamp((t-11)/4,0,1);sky('#1a2240','#d48a4a',0,120);stars(t,30,60);ridge(112,34,'#1c2438',.04,2,t*.5);ground(128,'#141a28');
+    house(20,150,30,16,'#2a3248','#14182a',{win:'#ffcc66'});house(260,152,34,17,'#2a3248','#14182a',{win:'#ffcc66'});person(150,160,'#222',{sil:'#07080c'});candle(160,160,t,1);
+    const tl=Math.sin((t-11)*1.4)*.12*(1-k);balanza(160,56,tl);g.globalAlpha=.2;disc(160,70,40,'#f4c44e');g.globalAlpha=1;
+    if(t>13)txt('DEFENSA LEGÍTIMA  ·  DERECHOS HUMANOS',160,126,'#f4c44e',7);}
+}
+// CASO 5 — Asháninkas: selva, ríos y luz entre los árboles
+function C5(t){
+  const a=act(t);
+  if(a===0){R(0,0,320,180,'#1f5a3a');for(let i=0;i<150;i++){const x=rs(i)*340-10,y=rs(i+300)*200-10,r=8+rs(i+600)*12;disc(x,y,r,i%3?'#2a7048':'#1d5236');disc(x-2,y-2,r*.6,i%2?'#3a8a58':'#2f7a4c');}
+    riverPath([[20,190],[80,150],[130,100],[160,64]],7,'#2f7fc1','#7fc0ee');riverPath([[310,190],[250,142],[195,100],[160,64]],7,'#2f7fc1','#7fc0ee');riverPath([[160,64],[170,30],[160,-10]],9,'#2f7fc1','#7fc0ee');
+    txt('RÍO ENE',70,140,'#cfe8ff',7);txt('RÍO TAMBO',255,140,'#cfe8ff',7);txt('UCAYALI',185,30,'#cfe8ff',7);
+    ray(60,0,100,180,26,'#f4f0b0',.16);ray(180,0,210,180,20,'#f4f0b0',.12);fog(t,60,18,'#d8f0e0',.2,5,1);fog(t,120,16,'#d8f0e0',.16,3,2);
+    for(let i=0;i<5;i++)bird(40+((t*20+i*60)%320),30+i*14,t+i,'#f4e8d0');}
+  else if(a===1){sky('#2f6a4a','#d8e8a0',0,100);for(let i=0;i<9;i++)jtree(i*40+10,120,64+(i%3)*10,'#1a4a30');ray(90,0,120,150,24,'#fff6b0',.16);ray(220,0,200,150,16,'#fff6b0',.12);
+    R(0,112,320,66,'#2a6a96');for(let i=0;i<30;i++)R((rs(i)*320+t*8)%320,116+rs(i+4)*58,6,1,'#7fc0ee');R(0,108,320,6,'#5a4630');
+    ground(150,'#4a6a3a');R(0,150,320,30,'#4a6a3a');
+    [[30,150],[150,152],[250,150]].forEach((h,i)=>{R(h[0],h[1]-16,3,16,'#5a4630');R(h[0]+18,h[1]-16,3,16,'#5a4630');R(h[0]-2,h[1]-18,26,3,'#8a6a3a');for(let q=0;q<8;q++)R(h[0]-6+q,h[1]-32+q,36-q*2,1,'#b8a050');if(i===1)smoke(h[0]+11,h[1]-24,t);});
+    const cx=(t*10)%360-30;R(cx,128,26,4,'#6a4a2a');R(cx+2,126,22,2,'#8a6a3a');person(cx+8,127,'#d9702a',{walk:0});person(cx+17,127,'#c05a20',{walk:0});
+    for(let i=0;i<6;i++)person(20+i*50+Math.sin(t*.5+i)*4,168+(i%2)*4,['#d9702a','#b8502a','#e08a3a','#c9602a'][i%4],{walk:t*2+i,skin:'#c88a62'});R(140,160,8,6,'#7a4a2a');flame(144,160,t,1);
+    for(let i=0;i<14;i++){const x=rs(i)*320,y=90+rs(i+9)*80;if(Math.sin(t*3+i)>.2)R(x+Math.sin(t+i)*5,y+Math.cos(t*.8+i)*4,2,2,'#e8ff80');}}
+  else if(a===2){sky('#06161a','#12342c',0,110);for(let i=0;i<9;i++)jtree(i*40+10,120,64+(i%3)*10,'#06150f');ground(150,'#0a1a12');R(0,112,320,40,'#0c2a3a');
+    for(let i=0;i<8;i++)R(30+i*36,118,24,3,'#2a1c10');R(60,112,2,12,'#2a1c10');R(200,112,2,12,'#2a1c10');
+    if(t<9){for(let i=0;i<8;i++)person(((t-7)*24+i*22)%340-10,162,'#000',{sil:'#03090a',walk:t*3+i});R(0,0,0,0,'#000');rain(t,80,.35);}
+    else if(t<10.5){for(let i=0;i<8;i++){const an=i/8*Math.PI*2;person(160+Math.cos(an)*30,160+Math.sin(an)*8,'#c05a20',{walk:0,skin:'#c88a62'});}flame(160,162,t,3);flame(158,163,t+1,2);g.globalAlpha=.25;disc(160,156,34,'#ff9a30');g.globalAlpha=1;txt('CONGRESO COMUNAL · RÍO TAMBO · 1990',160,120,'#f4c44e',6);}
+    else{for(let i=0;i<10;i++){const x=-20+(t-10.5)*40+i*18;person(x,164+(i%2)*3,'#d9702a',{walk:t*4+i,skin:'#c88a62'});if(i%3===0){R(x-1,134,1,22,'#8a6a3a');R(x,134,12,7,'#f5f0e6');}if(i%2===0)flame(x+4,152,t+i,1);}txt('GRAN MARCHA ASHÁNINKA',160,120,'#f4c44e',7);}
+    for(let i=0;i<10;i++){if(Math.sin(t*3+i)>.5)R(rs(i)*320,70+rs(i+3)*80,2,2,'#e8ff80');}}
+  else{const k=clamp((t-11)/4,0,1);sky('#e8a860','#f4d890',0,100);disc(200,76,18,'#fff0b0');for(let i=0;i<9;i++)jtree(i*40+10,120,64+(i%3)*10,'#1a3a20');
+    R(0,112,320,66,'#c8884a');for(let i=0;i<24;i++)R((rs(i)*320+t*6)%320,116+rs(i+4)*58,8,1,'#ffe0a0');ground(150,'#3a4a28');
+    R(220,126,60,3,'#e8c880');ray(200,0,140,150,26,'#fff0a0',.22);
+    person(150,160,'#d9702a',{walk:0,skin:'#c88a62'});person(176,157,'#000',{sil:'#08070a',walk:0});R(172,142,2,0,'#000');
+    R(200,148,26,2,'#d8b070');txt('PABLO SANTOMA · ANAPATI · 1990',160,40,'#fff',7);
+    for(let i=0;i<14;i++){if(Math.sin(t*3+i)>.1)R(rs(i)*320+Math.sin(t+i)*4,80+rs(i+9)*80,2,2,'#ffff90');}
+    if(t>12.5){g.globalAlpha=Math.min(.6,(t-12.5)*.3);disc(150,148,24,'#ffe8a0');g.globalAlpha=1;}}
+}
+// CASO 6 — Huaycán: paisaje urbano, viviendas comunitarias, tonos cálidos
+function hillHouses(seedOff){for(let i=0;i<70;i++){const x=rs(i+seedOff)*320,y=84+rs(i+seedOff+70)*70+x*.0;const w=6+Math.floor(rs(i+seedOff+9)*6);R(x,y,w,5,['#d8b078','#c8704a','#8a8a92','#e8d0a0','#b85a3a'][i%5]);R(x,y-1,w,1,'#6a4a32');}}
+function C6(t){
+  const a=act(t);
+  if(a===0){sky('#6a5a72','#f6c288',0,100);disc(80,56,14,'#fff0c0');ridge(92,34,'#c8a878',.03,1,t*.5);ridge(104,30,'#b89868',.045,2,t);ground(112,'#b09870','#9a8460');hillHouses(0);hillHouses(200);
+    fog(t,96,14,'#f0d8b0',.28,3,3);dust(t,40,'#f4e0b8',.5,2);for(let i=0;i<3;i++)bird(40+((t*16+i*80)%300),30+i*8,t+i);}
+  else if(a===1){sky('#8a7080','#f6c898',0,88);ridge(94,30,'#c8a878',.04,1,t*.8);ground(104,'#b8a078','#a08c62');
+    [[24,142,'#d8b078','#7a5a32'],[80,150,'#c8704a','#6a6a72'],[170,142,'#e8d0a0','#8a8a92'],[240,152,'#b85a3a','#6a6a72'],[290,140,'#d8b078','#6a6a72']].forEach(h=>house(h[0],h[1],28,15,h[2],h[3]));
+    R(120,100,20,12,'#e8e0c8');R(120,100,20,12,'#e8e0c8');txt('UCV',130,109,'#2a1a10',7);R(130,112,1,22,'#5a4630');
+    for(let i=0;i<3;i++)person(60+i*80+((t*8)%30),166,['#e07a5f','#4a6a8a','#c9a227'][i],{walk:t*4+i});R(46,150,8,10,'#2a6aa0');R(48,148,4,2,'#2a6aa0');
+    R(150,158,12,8,'#2a2a2a');flame(156,158,t,1);smoke(156,154,t);for(let i=0;i<3;i++)person(140+i*14,172,['#e07a5f','#8a5a9a','#6b8e23'][i],{walk:0});
+    for(let i=0;i<4;i++)mini(210+i*8+Math.sin(t*2+i)*4,170,['#e8d030','#e07a5f','#4a6a8a','#c9a227'][i]);dust(t,22,'#f4e0b8',.5,2);}
+  else if(a===2&&t<9.3){sky('#a08090','#f6c898',0,90);ground(104,'#b8a078','#a08c62');R(60,86,200,3,'#e8e0c8');txt('ASAMBLEA GENERAL · UCV · VOTO SECRETO',160,82,'#fff',6);
+    for(let i=0;i<16;i++){const x=40+(i%8)*30+(i>7?12:0),y=140+(i>7?16:0);person(x,y,['#e07a5f','#4a6a8a','#c9a227','#8a5a9a','#6b8e23','#d8703a'][i%6],{walk:0,up:Math.sin(t*4+i)>.3});}
+    R(150,150,18,14,'#6a4a2a');R(150,150,18,3,'#8a6a3a');R(156,148,6,2,'#111');
+    for(let i=0;i<6;i++){const k=((t*.6+i*.17)%1);R(60+i*30+k*50,126-k*20+Math.sin(k*9)*3,5,3,'#fff');}
+    txt('ÁNFORA',160,146,'#f4c44e',6);dust(t,20,'#f4e0b8',.4);}
+  else if(a===2){sky('#10101e','#3a2a3a',0,100);ridge(100,34,'#201a28',.04,1,0);ground(112,'#16121c');
+    for(let i=0;i<60;i++){const x=rs(i)*320,y=88+rs(i+70)*76;R(x,y,8,5,'#241c2c');if(rs(i+3)>.55)R(x+2,y+1,2,2,'#e8b050');}
+    const ang=Math.sin(t*1.1)*.4;ray(30,70,30+Math.sin(ang)*200+120,170,18,'#fff4c0',.3);ray(290,70,290-Math.sin(ang*1.3)*200-120,170,14,'#fff4c0',.25);
+    R(20,56,24,16,'#3a3a34');R(20,52,24,4,'#4a4a42');R(280,56,24,16,'#3a3a34');R(280,52,24,4,'#4a4a42');disc(32,64,3,'#ffe8a0');disc(292,64,3,'#ffe8a0');
+    for(let i=0;i<5;i++)person(70+i*42,172,'#000',{sil:'#07060a',walk:0});for(let i=0;i<6;i++)if(rs(i)>.3)R(40+i*50,148,6,6,'#ffcc66');txt('1992 · BASE MILITAR · RASTRILLAJES',160,176,'#f4c44e',6);}
+  else{const n=Math.floor((t-11)*14);sky('#0a0e22','#262a52',0,100);stars(t,40,70);ridge(100,30,'#141830',.04,1,0);ground(112,'#0e1020');
+    for(let i=0;i<110;i++){const x=rs(i)*320,y=84+rs(i+70)*84;R(x,y,8,5,'#1a1c34');if(i<n&&rs(i+3)>.2)R(x+2,y+1,3,2,'#ffcc66');}
+    R(144,136,32,34,'#1c1c2c');for(let i=0;i<5;i++){R(150+i*5,150,3,6,['#e07a5f','#f4c44e','#e8e0c8'][i%3]);}
+    R(158,140,4,10,'#d8c8a0');disc(160,150,0,'#fff');candle(160,170,t,2);candle(148,170,t+1,1);candle(174,170,t+2,1);
+    g.globalAlpha=.3;disc(160,166,26,'#ffcc66');g.globalAlpha=1;person(110,172,'#000',{sil:'#08080e'});R(106,150,8,6,'#e8c8a0');txt('PASCUALA ROSADO · 1996',160,128,'#f4c44e',7);dust(t,10,'#ffcc66',.4);}
+}
+// CASO 7 — UNCP: campus universitario, bibliotecas, aulas, años noventa
+function C7(t){
+  const a=act(t);
+  if(a===0){sky('#3a2a5a','#f09a58',0,110);disc(250,92,12,'#ffd890');ridge(96,48,'#4a3a6a',.03,1,0);ridge(112,40,'#32284a',.045,2,0);ground(124,'#1c1a2a');
+    for(let i=0;i<40;i++){const x=rs(i)*320,w=8+rs(i+4)*12,h=10+rs(i+8)*18;R(x,124-h,w,h,'#24203a');if(rs(i+2)>.4)R(x+2,124-h+3,2,2,'#ffcc66');}
+    R(100,92,120,40,'#e0d8c8');R(100,86,120,6,'#8a7a5a');for(let i=0;i<9;i++)R(106+i*12,96,5,36,'#f4eee0');R(150,72,20,14,'#d8d0c0');R(158,66,4,6,'#c9a227');txt('UNCP',160,82,'#1b263b',7);
+    R(130,112,6,20,'#6a4a2a');R(184,112,6,20,'#6a4a2a');for(let i=0;i<8;i++)R(106+i*14,106,4,4,'#ffcc66');
+    for(let i=0;i<4;i++)mini(80+i*50+Math.sin(t+i)*3,150,['#c9a227','#4a6a8a','#e07a5f','#6b8e23'][i]);fog(t,118,9,'#f0b080',.2,3,2);dust(t,15,'#ffd8a0',.4);}
+  else if(a===1){sky('#4a3a6a','#f2a868',0,90);ground(118,'#4a7a48','#5a8a56');R(0,140,320,40,'#b8b0a0');R(0,140,320,2,'#8a8272');
+    R(120,70,90,56,'#e0d8c8');R(120,64,90,6,'#6a5a3a');for(let i=0;i<6;i++){R(126+i*14,76,10,20,'#ffd070');if(i%2===0)person(131+i*14,96,'#1c1c2a',{sil:'#2a2216'});}R(120,98,90,2,'#8a7a5a');txt('BIBLIOTECA',165,112,'#1b263b',6);
+    for(let i=0;i<4;i++){euca(30+i*90,140,34);}R(235,104,46,30,'#5a4630');R(238,107,40,24,'#e8e0c8');txt('AVISOS',258,116,'#2a1a10',5);R(244,120,10,6,'#f4c44e');R(258,120,10,6,'#e07a5f');
+    for(let i=0;i<8;i++)person(((t*8+i*45)%360)-20,158+(i%3)*8,['#4a6a8a','#e07a5f','#c9a227','#6b8e23','#8a5a9a','#d8703a'][i%6],{walk:t*4+i});R(40,128,22,4,'#5a4630');person(46,128,'#4a6a8a',{walk:0});person(56,128,'#e07a5f',{walk:0});
+    dust(t,20,'#ffd8a0',.4);}
+  else if(a===2&&t<9){const k=clamp((t-7)/2,0,1);sky('#1a1a2e','#3a3050',0,100);ground(110,'#2a2a3a');R(0,40,320,76,'#32324a');
+    R(130,56,60,48,'#5a4630');R(134,60,52,40,'#d8d0b8');for(let i=0;i<5;i++)R(150+i*0,0,0,0,'#000');disc(160,80,10,'#8a7a62');R(150,90,20,10,'#3a3a4a');R(130,56,60,3,'#14141c');R(130,56,3,48,'#14141c');
+    R(130,100,60,4,'#14141c');R(176,56,14,14,'#000');R(130,56,14,14,'#000');txt('VICERRECTOR JAIME CERRÓN · 1990',160,50,'#f4c44e',6);if(Math.sin(t*14)>.5)tint('#000',.5);}
+  else if(a===2){const k=clamp((t-9)/2,0,1);sky('#101018','#242436',0,100);ground(120,'#1a1a28');
+    R(30,60,260,56,'#2a2a3a');for(let r=0;r<3;r++)for(let i=0;i<8;i++){const x=50+i*32,y=82+r*16;R(x,y+6,18,2,'#6a5a3a');R(x+2,y+8,2,6,'#6a5a3a');R(x+14,y+8,2,6,'#6a5a3a');const idx=r*8+i;if(t<9+idx*.1){g.globalAlpha=clamp(1-(t-9)/(.3+idx*.1)*.01-(t-9)*.15*(idx%5===0?3:.4),0,1);person(x+9,y+6,'#4a6a8a',{sil:'#9ab0d8'});g.globalAlpha=1;}}
+    R(268,70,10,40,'#4a3a2a');R(10,126,300,2,'#5a5a6a');for(let i=0;i<20;i++)R(8+i*16,128,2,16,'#3a3a4a');R(10,130,300,2,'#5a5a6a');
+    const jx=200+Math.sin((t-9)*.8)*0;R(jx,150,40,14,'#14201a');R(jx+8,144,22,8,'#14201a');disc(jx+6,165,4,'#000');disc(jx+34,165,4,'#000');ray(jx,154,jx-90,176,12,'#fff4b0',.35);disc(jx+2,155,2,'#ffe8a0');
+    txt('1992 · DL 726 · BASE MILITAR EN EL CAMPUS',160,170-14,'#f4c44e',6);}
+  else{sky('#0c0c1e','#222246',0,100);stars(t,40,60);ground(120,'#14142a');
+    R(30,60,260,60,'#1c1c34');for(let i=0;i<10;i++)R(40+i*25,68,6,48,'#2a2a48');R(140,92,40,28,'#0a0a14');R(30,56,260,4,'#3a3a5a');
+    for(let i=0;i<9;i++)R(0+i*40,120,2,40,'#4a4a5a');R(0,124,320,2,'#4a4a5a');R(0,150,320,2,'#4a4a5a');
+    for(let i=0;i<7;i++){const x=30+i*40+Math.sin(t*.5+i)*3,y=166;person(x,y,'#3a2a3a',{walk:t*2+i,skin:'#c09070'});const ph=['#e8d8b0','#d8c8a0','#e0d0c0'][i%3];R(x+3,y-22,12,14,'#6a4a2a');R(x+4,y-21,10,12,ph);R(x+6,y-18,6,7,'#6a5a4a');R(x+2,y-8,1,6,'#6a4a2a');candle(x+10,y-6,t+i,1);}
+    R(150,128,3,20,'#c9a227');R(144,134,15,3,'#c9a227');txt('PASTORAL UNIVERSITARIA',160,116,'#f4c44e',7);
+    g.globalAlpha=Math.min(.25,(t-11)*.07);R(0,0,320,180,'#ffcc66');g.globalAlpha=1;dust(t,15,'#ffcc66',.3);}
+}
+// JEFE: biblioteca oscura
+function olvido(x,y,t,al=1,eyes=1){g.save();g.globalAlpha=al;y+=Math.sin(t*1.5)*3;
+  for(let i=0;i<46;i++){const w=Math.round(10+i*.9+Math.sin(t*2+i*.3)*2);R(x-w/2,y-46+i,w,1,i<14?'#1a0b2e':i<30?'#12061f':'#0b0414');}
+  R(x-8,y-46,16,2,'#2d1450');R(x-6,y-40,12,9,'#05020a');
+  if(eyes){const b=Math.sin(t*.8)>.95?0:2;R(x-4,y-37,3,b||1,'#f4c44e');R(x+1,y-37,3,b||1,'#f4c44e');}
+  for(let i=0;i<6;i++){const an=t*.8+i*1.05;R(x+Math.cos(an)*34,y-26+Math.sin(an*1.3)*14,4,5,'#cfc5a8');}
+  g.restore();}
+function library(t,lit=0,warm=0,books=1){
+  sky(mixc('#07070f','#3a2a1a',warm),mixc('#10101e','#6a4a2a',warm),0,180);
+  for(let s=0;s<2;s++)for(let r=0;r<5;r++){const y=20+r*28,off=s*196;R(off+4,y+22,120,3,'#2a1c10');for(let i=0;i<30;i++){if(rs(i+r*40+s*9)>books)continue;const h=14+rs(i+r)*7,col=['#5a2a2a','#2a3a5a','#2a5a3a','#5a4a2a','#4a2a5a'][(i+r)%5];R(off+6+i*4,y+22-h,3,h,warm>.3?mixc(col,'#c8a050',.35):col);}}
+  R(124,0,72,180,mixc('#0a0a14','#4a3a22',warm));R(120,160,80,20,'#1a1410');
+  for(let i=0;i<lit;i++){const x=40+i*40;R(x,0,1,20+(i%2)*8,'#8a7a50');disc(x,24+(i%2)*8,4,'#f4c44e');g.globalAlpha=.25;disc(x,24+(i%2)*8,14,'#ffcc66');g.globalAlpha=1;}
+  dust(t,30,warm>.3?'#ffe0a0':'#a0a0c0',.4);
+}
+function CB1(t){const a=act(t);library(t,0,0,a===0?Math.max(.3,1-t*.2):.3);
+  if(a===0){for(let i=0;i<8;i++){const k=((t*.5+i*.13)%1);R(20+i*36,30+k*120,3,8,['#5a2a2a','#2a3a5a','#2a5a3a'][i%3]);}tint('#000',.2);}
+  else if(a===1){for(let i=0;i<30;i++){const k=((t-3)*.3+rs(i))%1;g.globalAlpha=1-k;R(rs(i+2)*320,40+k*120,2,2,'#cfc5a8');}g.globalAlpha=1;g.globalAlpha=Math.min(.7,(t-3)*.2);disc(160,110,50,'#1a0b2e');g.globalAlpha=1;}
+  else{olvido(160,150,t,clamp((t-7)/2,0,1),t>8.5);if(a===2&&t>9.5)tint('#400a40',.12);}
+  if(a===3){olvido(160,150,t,1,1);tint('#200030',.2);}
+}
+function CB2(t){const w=clamp(t/5,0,1);library(t,7,w,1);olvido(160,150,t,clamp(1-t/4,0,1),t<3);
+  ray(160,0,160,180,50,'#fff0b0',.12+w*.2);ray(60,0,40,180,24,'#fff0b0',w*.2);ray(260,0,280,180,24,'#fff0b0',w*.2);
+  if(t>2){const k=clamp((t-2)/3,0,1);R(150,120-k*20,20,26,'#c9a227');R(152,122-k*20,16,22,'#f4c44e');R(158,128-k*20,4,10,'#7a4e08');g.globalAlpha=.4;disc(160,130-k*20,26,'#ffe494');g.globalAlpha=1;}
+  for(let i=0;i<7;i++){const k=clamp((t-3)*.3-i*.05,0,1);R(40+i*38,150-k*60+Math.sin(t+i)*3,6,8,'#f4c44e');}
+}
+function drawMenu(t){
+  sky('#090e1c','#5c4328',0,130);stars(t,60,80);disc(250,34,8,'#f2ecd0');disc(253,32,7,'#0b1022');
+  ridge(100,50,'#141e33',.03,1,t*1.5);ridge(120,44,'#0e1626',.045,3,t*3);ground(134,'#10182a');
+  R(150,134,22,46,'#7a5a2a');R(140,116,42,20,'#d6c7ae');for(let i=0;i<10;i++)R(140+i*2-2+0,96+i*0,0,0,'#000');
+  for(let i=0;i<14;i++){const rw=Math.round(60*(i+1)/14);R(160-rw/2,98+i,rw,1,'#7a4e12');}
+  R(154,120,14,16,'#2a1a10');const pl=.45+.25*Math.sin(t*3);g.globalAlpha=pl;R(155,121,12,14,'#f4c44e');g.globalAlpha=1;g.globalAlpha=.25;disc(161,128,22,'#f4c44e');g.globalAlpha=1;
+  txt('ARCHIVO DE LA MEMORIA',160,92,'#f4c44e',7);
+  for(let i=0;i<16;i++){const x=(rs(i)*320+Math.sin(t+i)*10),y=((rs(i+3)*180-t*12*(1+rs(i)))%180+180)%180;R(x,y,2,2,'#f4c44e');}
+  for(let i=0;i<3;i++)person(40+i*18,170,'#000',{sil:'#05070d'});
+}
+
+/* ===== definición de las 7 escenas + jefe ===== */
+const SUBT=[.3,3.3,7.3,11.3];
+const CINE=[
+ {draw:C1,audio:'andes',caseL:'CASO 1 · CVR TOMO V, CAP. 2.1',title:'EL CAMPO AYACUCHANO',place:'Cangallo, Vilcashuamán y Accomarca · Ayacucho',period:'1980 – 1985',
+  subs:['Ayacucho, 1980. En las alturas de Cangallo y Vilcashuamán, el Estado casi no llegaba.','Allí vivían comunidades campesinas quechuahablantes, entre la pobreza y la falta de servicios.','El PCP-SL inició su guerra y las respuestas militares atraparon a los campesinos entre dos fuegos.','Así comenzaron el desplazamiento y la vulneración de los derechos de la población civil.'],
+  cam:[[0,120,80,1.1],[2.99,200,85,1.3],[3,110,118,1.5],[6.99,220,122,1.4],[7,160,125,1.2],[10.99,160,120,1.45],[11,215,112,1.25],[15,175,122,2]]},
+ {draw:C2,audio:'mist',caseL:'CASO 2 · CVR TOMO V, CAP. 2.3',title:'CHUNGUI Y OREJA DE PERRO',place:'Chungui · La Mar · Ayacucho',period:'1981 – 1994',
+  subs:['Chungui, en La Mar, Ayacucho: montañas frías y comunidades dispersas.','Familias campesinas vivían de la tierra, del ayni y de la minka, hasta que llegó la violencia.','Las «retiradas» las obligaron a huir al monte, bajo hambre y miedo, mientras las incursiones arrasaban comunidades.','En 1987, un giro humanitario abrió el camino al rescate, al retorno y al repoblamiento.'],
+  cam:[[0,160,45,1.5],[2.99,160,100,1.3],[3,110,118,1.5],[6.99,210,115,1.4],[7,100,130,1.3],[10.99,220,70,1.6],[11,230,60,1.4],[15,150,112,1.7]]},
+ {draw:C3,audio:'high',caseL:'CASO 3 · CVR TOMO V, CAP. 2.4',title:'UCHURACCAY',place:'Uchuraccay · Huanta · Ayacucho',period:'Enero de 1983 – 1993',
+  subs:['Huanta, Ayacucho. En las alturas de Uchuraccay, la puna y el cielo lo cubren todo.','Una comunidad de pastores, con escuela, autoridades y vínculos comerciales.','Enero de 1983: murieron ocho periodistas. Luego, las represalias costaron la vida a 135 comuneros.','La Comisión de 1983 habló de aislamiento. La CVR investigó y contó otra historia.'],
+  cam:[[0,160,70,1.1],[2.99,160,95,1.3],[3,90,122,1.5],[6.99,230,122,1.5],[7,230,100,1.3],[10.99,150,150,1.5],[11,160,90,1.2],[15,160,95,1.05]]},
+ {draw:C4,audio:'sierra',caseL:'CASO 4 · CVR TOMO V, CAP. 2.7',title:'MOLINOS',place:'Molinos · Jauja · Junín',period:'Abril de 1989',
+  subs:['Sierra central del Perú. El valle de Jauja, en Junín, despierta bajo el sol de la mañana.','Pueblos agrícolas y caminos que unen Jauja con Tarma.','El 28 de abril de 1989, una columna de 67 miembros del MRTA fue derrotada por el Ejército en Molinos.','Pero la defensa legítima tiene un límite infranqueable: la ley y los derechos humanos.'],
+  cam:[[0,100,100,1.1],[2.99,220,100,1.25],[3,150,112,1.4],[6.99,150,125,1.7],[7,160,95,1.1],[10.99,160,105,1.5],[11,160,82,1.2],[15,160,72,1.6]]},
+ {draw:C5,audio:'amazon',caseL:'CASO 5 · CVR TOMO V, CAP. 2.8',title:'LOS PUEBLOS ASHÁNINKAS',place:'Ríos Ene y Tambo · Selva Central',period:'1990 – 1994',
+  subs:['Selva Central. Los ríos Ene y Tambo serpentean bajo un mar de árboles.','Aquí viven los pueblos asháninka y nomatsiguenga, con su lengua, sus fiestas y su vida comunitaria.','El PCP-SL bloqueó ríos, destruyó comunidades y mantuvo cautivas a miles de personas.','Los asháninkas se organizaron y marcharon para rescatar a sus familias. Pablo Santoma eligió la solidaridad.'],
+  cam:[[0,160,40,1.1],[2.99,160,125,1.4],[3,100,120,1.5],[6.99,230,125,1.5],[7,110,125,1.4],[10.99,230,125,1.4],[11,170,125,1.2],[15,150,115,2.2]]},
+ {draw:C6,audio:'urban',caseL:'CASO 6 · CVR TOMO V, CAP. 2.13',title:'HUAYCÁN',place:'Huaycán · Ate Vitarte · Lima',period:'1984 – 1996',
+  subs:['Ate Vitarte, Lima, 1984. Sobre cerros áridos nace Huaycán.','Las familias levantan sus casas y se organizan en Unidades Comunales de Vivienda.','Asambleas, faenas y voto secreto: la democracia vecinal frena a Sendero Luminoso.','Pero la violencia no cesó: en 1996 fue asesinada la dirigenta Pascuala Rosado.'],
+  cam:[[0,100,92,1.2],[2.99,230,98,1.3],[3,120,125,1.5],[6.99,200,125,1.5],[7,160,125,1.3],[10.99,160,100,1.2],[11,160,150,1.3],[15,160,125,2]]},
+ {draw:C7,audio:'uni',caseL:'CASO 7 · CVR TOMO V, CAP. 2.21',title:'UNIVERSIDAD NACIONAL DEL CENTRO DEL PERÚ',place:'UNCP · Huancayo · Junín',period:'1990 – 1992',
+  subs:['Huancayo, Junín. En el valle del Mantaro se alza la Universidad Nacional del Centro del Perú.','Aulas, biblioteca y debate: la vida universitaria de los años ochenta y noventa.','En 1990 fue asesinado el vicerrector Jaime Cerrón. Luego, el DL 726 abrió el campus a una base militar.','En 1992 desaparecieron estudiantes. Sus familias y la Pastoral Universitaria buscaron la verdad.'],
+  cam:[[0,160,70,1.1],[2.99,160,100,1.5],[3,100,120,1.5],[6.99,230,115,1.5],[7,160,110,1.2],[10.99,160,120,1.4],[11,160,130,1.3],[15,150,128,2.1]]}
+];
+CINE.forEach(s=>{s.ts=SUBT;s.titleAt=11.6;s.dur=15;});
+const CINE_B1={draw:CB1,audio:'boss',caseL:'JEFE FINAL',title:'EL OLVIDO',place:'La Biblioteca Oscura',period:'El desafío final',dur:15,ts:SUBT,titleAt:11.6,
+  subs:['Has recuperado siete fragmentos de memoria.','Pero en la biblioteca queda una sombra que se alimenta de la indiferencia.','Es EL OLVIDO: la desinformación, el silencio y la pérdida de la memoria histórica.','No lo vencerás con la fuerza, sino con lo que has aprendido.'],
+  cam:[[0,160,90,1],[6.99,160,100,1.3],[7,160,100,1.1],[11,160,110,1.4],[15,160,115,1.8]]};
+const CINE_B2={draw:CB2,audio:'fin',caseL:'ESCENA FINAL',title:'LA MEMORIA VENCE',place:'La Biblioteca de la Memoria',period:'Siempre',dur:12,ts:[.3,2.8,5.8,8.8],titleAt:9,
+  subs:['Cuando recordamos, el Olvido pierde su fuerza.','Los libros vuelven a sus estantes y la luz regresa a la biblioteca.','Los siete fragmentos se unen en el Libro de la Memoria.','Recordar es reconocer a las víctimas, exigir justicia y comprometernos a que nunca más se repita.'],
+  cam:[[0,160,100,1.4],[5,160,95,1.2],[12,160,90,1]]};
+
+/* ============================== ENTRADA / EXPLORACIÓN ============================== */
+const PAL={
+  andes:['#4a3a4a','#e0a878','#8f6a55','#6a4a3a','#8a6e44','#b89868'],mist:['#4f6660','#c0cfc0','#6e8a80','#4a6a60','#5e6b4a','#9aa584'],
+  high:['#5f6f80','#b0bcc4','#8a98a6','#5d6e7e','#7c6a48','#a8946c'],sierra:['#54606a','#d6d0b8','#7a8068','#5a6650','#5f7a4a','#a08460'],
+  amazon:['#2a5a46','#a8d098','#2f6a4a','#1f5038','#2c5e3a','#8a6a40'],urban:['#6a5060','#f0b878','#c8a878','#a88860','#b09870','#8e8478'],
+  university:['#3a3a68','#f0a870','#5a5a78','#42486a','#4a7a48','#b8b0a0']};
+const WALK={x0:10,x1:306,y0:94,y1:172};
+function obstacles(th){if(th==='amazon')return[[8,112,142,14],[178,112,134,14]];return[];}
+function drawExplore(t){
+  const L=LV[st.lvl],th=L.theme,p=PAL[th];
+  sky(p[0],p[1],0,70);ridge(64,26,p[2],.03,st.lvl+1,0);ridge(74,22,p[3],.05,st.lvl+3,0);ground(66,p[4],mixc(p[4],'#000000',.15));
+  if(th!=='amazon'){R(0,128,320,14,p[5]);}R(150,88,20,92,p[5]);
+  if(th==='andes'){house(30,90,34,22,'#e6ccb2','#8c3b2b');txt('ESCUELA',47,66,'#f4c44e',6);house(250,92,36,24,'#ddb892','#6c584c');txt('COMUNIDAD',268,68,'#f4c44e',6);pine(110,90,22);pine(210,90,22);smoke(270,70,t);}
+  else if(th==='mist'){house(24,90,28,18,'#b49a6a','#8a7a3a');house(260,92,32,20,'#b49a6a','#8a7a3a');pine(120,90,24);pine(200,90,24);fog(t,80,10,'#e8f0e6',.22,3,1);smoke(34,72,t);}
+  else if(th==='high'){[[24,92],[270,94],[220,90]].forEach(h=>{R(h[0],h[1]-12,22,12,'#8a8070');for(let k=0;k<6;k++)R(h[0]-2+k,h[1]-18+k,26-k*2,1,'#a89868');R(h[0]+9,h[1]-6,4,6,'#2a2018');});fog(t,78,12,'#dfe6ea',.25,4,2);for(let i=0;i<5;i++)R((i*66+t*3)%320,110+(i%3)*10,6,4,'#f2eee6');}
+  else if(th==='sierra'){house(30,92,32,20,'#efe3cb','#6f1d1b');R(270,60,14,30,'#d8c8a8');R(272,56,10,6,'#e8dcc4');R(276,52,2,6,'#c9a227');R(274,66,6,8,'#222');euca(110,92,30);euca(210,92,32);txt('IGLESIA',277,50,'#f4c44e',6);}
+  else if(th==='amazon'){for(let i=0;i<9;i++)jtree(i*40+8,92,56+(i%3)*8,'#1a4a30');R(8,112,304,14,'#2a6a96');for(let i=0;i<14;i++)R((rs(i)*300+t*8)%300+8,114+(i%3)*4,6,1,'#7fc0ee');R(148,110,24,18,'#7f4f24');for(let i=0;i<5;i++)R(150+i*5,110,3,18,'#9a6a34');
+    ray(80,0,110,100,22,'#fff6b0',.12);for(let i=0;i<10;i++)if(Math.sin(t*3+i)>.2)R(rs(i)*320,70+rs(i+9)*80,2,2,'#e8ff80');}
+  else if(th==='urban'){house(30,92,38,24,'#e0e8e8','#9e2a2b');txt('LOCAL UCV',49,66,'#f4c44e',6);house(250,92,40,24,'#fff3b0','#335c67');txt('COMEDOR',270,68,'#f4c44e',6);R(120,110,80,36,'#9a8c98');hillHouses(300);dust(t,16,'#f4e0b8',.4);}
+  else{R(90,40,140,52,'#e5e5e5');R(90,34,140,6,'#1d3557');for(let i=0;i<8;i++)R(96+i*16,46,8,46,'#f4f4f0');R(150,50,20,12,'#d8d0c0');txt('UNCP · BIBLIOTECA Y AULAS',160,28,'#f4c44e',6);pine(40,94,22);pine(280,94,22);R(60,120,20,3,'#5a4630');}
+  const ents=[];L.npcs.forEach((n,i)=>ents.push({y:n.y,f:()=>{person(n.x,n.y,n.c,{hat:n.h});const tk=st.npcs[L.id+'_'+i];txt(tk?'✓':'!',n.x,n.y-17+Math.sin(t*4)*1.5,tk?'#9eb0d1':'#f4c44e',8);}}));
+  L.docs.forEach(d=>{if(!st.docs[d.id])ents.push({y:d.y,f:()=>{const b=Math.sin(t*4+d.x)*2;R(d.x-4,d.y-12+b,9,11,'#f5f0e6');R(d.x-2,d.y-9+b,5,1,'#1c2742');R(d.x-2,d.y-6+b,4,1,'#1c2742');R(d.x+2,d.y-14+b,3,3,'#f4c44e');g.globalAlpha=.25;disc(d.x,d.y-6+b,9,'#f4c44e');g.globalAlpha=1;}});});
+  ents.push({y:P.y,f:()=>person(P.x,P.y,'#2b59c3',{hat:'#f4c44e',walk:P.fr,skin:'#e8b896'})});
+  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  const pg=.5+.3*Math.sin(t*4);g.globalAlpha=pg;disc(160,PORTAL.y-4,10,'#f4c44e');g.globalAlpha=.6;disc(160,PORTAL.y-4,5,'#fff0b0');g.globalAlpha=1;txt('★ RETO',160,PORTAL.y-18,'#f4c44e',6);
+  for(let i=0;i<14;i++){R((rs(i)*320+t*(5+i%4))%320,(rs(i+8)*180-t*9*(1+rs(i)%.5)+360)%180,1,1,'#f4c44e66');}
+}
+const PORTAL={x:160,y:166};
+const P={x:30,y:132,fr:0};
+const keys={};
+
+/* ============================== MODO DE JUEGO ============================== */
+let mode='menu',paused=false,cine=null,expoS=null;
+const ALLUI=['hud','quest','prompt','menu','expo','dlg','sub','l3','title','skip'];
+function hideUI(){ALLUI.forEach(i=>$(i).classList.remove('on'));$('skip').style.display='none';$('touch').classList.remove('on');stage.classList.remove('cine');}
+function fadeTo(cb){const f=$('fade');f.style.opacity=1;setTimeout(()=>{cb();setTimeout(()=>{f.style.opacity=0;},80);},540);}
+
+/* ---------- Cinemática ---------- */
+function playCine(sc,onEnd){
+  OV.close();Dlg.open=false;hideUI();mode='cine';stage.classList.add('cine');
+  cine={sc,t:0,sub:-1,onEnd,hide:-1,title:false,l3:false};Snd.setTheme(sc.audio);Snd.sfx('whoosh');
+  $('l3').innerHTML='<b>'+sc.caseL+'</b>'+sc.place+'<br>'+sc.period;
+  $('title').innerHTML='<div class="k">'+sc.caseL+'</div><div class="t">'+sc.title+'</div><div class="s">'+sc.place+' · '+sc.period+'</div>';
+  $('fade').style.opacity=0;
+}
+function endCine(){
+  if(!cine)return;const cb=cine.onEnd;cine=null;Voz.stop();
+  $('sub').classList.remove('on');$('l3').classList.remove('on');$('title').classList.remove('on');$('skip').style.display='none';
+  fadeTo(()=>{stage.classList.remove('cine');cb&&cb();});
+}
+$('skip').addEventListener('click',()=>{Snd.sfx('click');endCine();});
+function updCine(dt){
+  if(!cine||paused)return;
+  cine.t+=dt;const t=cine.t,sc=cine.sc;
+  for(let i=0;i<4;i++){if(t>=sc.ts[i]&&cine.sub<i){cine.sub=i;$('sub').firstChild.textContent=sc.subs[i];$('sub').classList.add('on');Voz.say(sc.subs[i]);if(i>0)Snd.sfx('whoosh');}}
+  if(cine.sub>=0&&t>sc.ts[cine.sub]+(cine.sub===3?3.3:3.2)&&cine.sub<3)$('sub').classList.remove('on');
+  if(t>1&&!cine.l3){cine.l3=true;$('l3').classList.add('on');}if(t>6&&cine.l3==true&&t<6.1)$('l3').classList.remove('on');
+  if(t>5.6&&$('l3').classList.contains('on')&&t<11)$('l3').classList.remove('on');
+  if(t>1.2)$('skip').style.display='block';
+  if(t>=sc.titleAt&&!cine.title){cine.title=true;$('title').classList.add('on');Snd.sfx('frag');}
+  if(t>=sc.dur)endCine();
+}
+function drawCine(){
+  const sc=cine.sc,t=cine.t;sc.draw(t);
+  // transiciones entre actos
+  const bs=sc.dur===15?[3,7,11]:[2.5,5.5,8.5];
+  bs.forEach((b,i)=>{const d=Math.abs(t-b);if(d<.22){const k=1-d/.22;if(i===0){tint('#000',k);}else if(i===1){tint('#fff',k*.9);}else{R(0,0,320*k,180,'#000');}}});
+  if(t<.9)tint('#000',1-t/.9);if(t>sc.dur-.7)tint('#000',(t-(sc.dur-.7))/.7);
+  present(camAt(sc.cam,t));
+}
+
+/* ---------- Exposición histórica ---------- */
+function startExpo(i){
+  hideUI();mode='expo';expoS={i,s:0,t:0};Snd.setTheme(LV[i].audio);renderExpo();$('expo').classList.add('on');
+}
+function renderExpo(){
+  const L=LV[expoS.i],sl=L.expo[expoS.s];
+  $('expo').innerHTML='<div class="eh"><span>EXPOSICIÓN HISTÓRICA · CASO '+(L.id+1)+' · '+L.title.toUpperCase()+'</span><span>'+(expoS.s+1)+'/'+L.expo.length+'</span></div>'+sl.map(q=>'<div class="eq"><b>'+q[0]+'</b> '+q[1]+'</div>').join('')+
+   '<div class="ef"><span style="color:var(--mu);font-size:.8em">'+L.code+' · CVR Tomo V</span><button class="btn pri sm" id="exN">'+(expoS.s===L.expo.length-1?'Entrar al escenario ▶':'Continuar ▶')+'</button></div>';
+  Voz.say(sl.map(q=>q[0]+' '+q[1]).join(' '));
+  $('exN').onclick=()=>{Snd.sfx('click');if(expoS.s<L.expo.length-1){expoS.s++;renderExpo();}else{const i=expoS.i;Voz.stop();fadeTo(()=>{expoS=null;enterExplore(i,true);});}};
+}
+function drawExpo(dt){
+  expoS.t+=dt;const sc=CINE[expoS.i];sc.draw(15+expoS.t);tint('#000',.35);
+  present(camAt(sc.cam,99));
+}
+
+/* ---------- Diálogo ---------- */
+const Dlg={open:false,q:[],i:0,cb:null,full:'',pos:0,sp:'',role:'',lc:0,narr:false,
+  say(sp,role,lines,cb,narr){this.q=lines;this.i=0;this.cb=cb;this.sp=sp;this.role=role;this.open=true;this.narr=!!narr;$('dlg').classList.add('on');this.show();},
+  show(){$('dsp').textContent=this.sp;$('drl').textContent=this.role+' ('+(this.i+1)+'/'+this.q.length+')';this.full=this.q[this.i];this.pos=0;this.lc=0;$('dtx').textContent='';$('dnx').textContent=this.i===this.q.length-1?'Cerrar ▶':'Continuar ▶';if(this.narr)Voz.say(this.full);},
+  tick(dt){if(!this.open||this.pos>=this.full.length)return;this.pos=Math.min(this.full.length,this.pos+dt*75);const n=Math.floor(this.pos);$('dtx').textContent=this.full.slice(0,n);if(n-this.lc>=4){this.lc=n;Snd.sfx('talk');}},
+  next(){if(!this.open)return;if(this.pos<this.full.length){this.pos=this.full.length;$('dtx').textContent=this.full;return;}Snd.sfx('click');this.i++;if(this.i<this.q.length)this.show();else{this.open=false;$('dlg').classList.remove('on');Voz.stop();const cb=this.cb;this.cb=null;cb&&cb();}}};
+$('dnx').addEventListener('click',()=>Dlg.next());
+
+/* ---------- Exploración ---------- */
+function enterExplore(i,intro){
+  st.lvl=i;mode='explore';hideUI();P.x=i===4?30:30;P.y=i===4?102:132;$('hud').classList.add('on');$('quest').classList.add('on');syncTouch();
+  Snd.setTheme(LV[i].audio);updateHUD();save();
+  if(intro)Dlg.say('Voz del Archivo','Entrada al escenario',['Entras al escenario: '+LV[i].title+'. Habla con los testigos [E], lee los documentos y cruza el portal dorado ★ para reconstruir la memoria.'],null,false);
+}
+function interactions(i){const L=LV[i];return L.npcs.filter((_,k)=>st.npcs[i+'_'+k]).length+L.docs.filter(d=>st.docs[d.id]).length;}
+function nearest(){
+  const L=LV[st.lvl];let best=null,bd=26;
+  L.npcs.forEach((n,k)=>{const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<bd){bd=d;best={type:'npc',k,n,label:'Hablar con '+n.n};}});
+  L.docs.forEach(d0=>{if(st.docs[d0.id])return;const d=Math.hypot(P.x-d0.x,P.y-d0.y);if(d<bd){bd=d;best={type:'doc',d:d0,label:'Leer documento'};}});
+  const dp=Math.hypot(P.x-PORTAL.x,P.y-PORTAL.y);if(dp<bd+12&&dp<30)best={type:'portal',label:'Abrir el Reto de Memoria'};
+  return best;
+}
+function updExplore(dt){
+  if(Dlg.open||OV.on||paused){$('prompt').classList.remove('on');return;}
+  let dx=0,dy=0;
+  if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;
+  if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;const ob=obstacles(LV[st.lvl].theme),sp=72;
+    const hit=(x,y)=>ob.some(o=>x+4>o[0]&&x-4<o[0]+o[2]&&y>o[1]&&y-2<o[1]+o[3]);
+    let nx=clamp(P.x+dx*sp*dt,WALK.x0,WALK.x1),ny=clamp(P.y+dy*sp*dt,WALK.y0,WALK.y1);
+    if(!hit(nx,P.y))P.x=nx;if(!hit(P.x,ny))P.y=ny;P.fr+=dt*10;}
+  const nr=nearest(),pr=$('prompt');
+  if(nr){pr.textContent='[E] '+nr.label;pr.classList.add('on');}else pr.classList.remove('on');
+}
+function interact(){
+  if(mode!=='explore'||Dlg.open||OV.on||paused)return;
+  const nr=nearest();if(!nr)return;const L=LV[st.lvl];
+  if(nr.type==='npc'){const key=L.id+'_'+nr.k,first=!st.npcs[key];Snd.sfx('click');Dlg.say(nr.n.n,nr.n.r,nr.n.l,()=>{if(first){st.npcs[key]=true;st.score+=50;save();updateHUD();}});}
+  else if(nr.type==='doc'){st.docs[nr.d.id]=true;st.score+=75;Snd.sfx('collect');save();updateHUD();Dlg.say('Documento recuperado',nr.d.t,[nr.d.x2]);}
+  else openChallenge();
+}
+function openChallenge(){
+  if(mode!=='explore'||Dlg.open||OV.on)return;const L=LV[st.lvl];
+  if(interactions(st.lvl)<2&&!st.mg[st.lvl]){Dlg.say('Voz del Archivo','Guía de investigación',['Antes de reconstruir este fragmento, necesitas más pistas: conversa con los testigos o recoge documentos del escenario (al menos 2 interacciones). Llevas '+interactions(st.lvl)+'.']);return;}
+  startGame(st.lvl);
+}
+function updateHUD(){
+  const L=LV[st.lvl];$('hName').textContent='Caso '+(L.id+1)+'/7 · '+L.title;$('hSc').textContent=st.score;
+  const f=$('hFr');f.innerHTML='';st.done.forEach((d,i)=>{const e=document.createElement('div');e.className='dot'+(d?' c':'');f.appendChild(e);});
+  $('qT').textContent='Misión · '+L.title+' ('+L.code+')';
+  $('qD').textContent='Testimonios '+L.npcs.filter((_,k)=>st.npcs[L.id+'_'+k]).length+'/'+L.npcs.length+' · Documentos '+L.docs.filter(d=>st.docs[d.id]).length+'/'+L.docs.length+' · '+(st.done[L.id]?'✓ Fragmento recuperado':'Cruza el portal ★ (tecla M) cuando tengas pistas');
+}
+function syncTouch(){const on=mode==='explore'&&!OV.on&&(matchMedia('(pointer:coarse)').matches||innerWidth<820);$('touch').classList.toggle('on',on);}
+
+/* ============================== OVERLAY (minijuegos y paneles) ============================== */
+const OV={on:false,cl:[],
+  open(title,html,o={}){this.cl.forEach(f=>{try{f();}catch(e){}});this.cl=[];$('ovt').textContent=title;$('ovb').innerHTML=html;$('ovx').style.display=o.nox?'none':'';$('ov').className='on'+(o.boss?' boss':'');this.on=true;$('ovp').scrollTop=0;$('prompt').classList.remove('on');syncTouch();return $('ovb');},
+  close(){this.cl.forEach(f=>{try{f();}catch(e){}});this.cl=[];$('ov').className='';this.on=false;$('ovb').innerHTML='';syncTouch();},
+  onClose(f){this.cl.push(f);}};
+$('ovx').addEventListener('click',()=>{Snd.sfx('click');OV.close();});
+function bounce(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function fbk(kind,html){const f=$('fb');if(f)f.innerHTML='<div class="fb '+kind+'">'+html+'</div>';}
+function burst(){let h='<div class="burst">';for(let i=0;i<26;i++){const an=Math.random()*Math.PI*2,r=60+Math.random()*120;h+='<i style="--dx:'+Math.round(Math.cos(an)*r)+'px;--dy:'+Math.round(Math.sin(an)*r-20)+'px;background:'+['#f4c44e','#ffe494','#fff','#4caf50'][i%4]+'"></i>';}return h+'</div>';}
+function raf(fn){let id=0,on=true;const loop=ts=>{if(!on)return;fn(ts/1000);id=requestAnimationFrame(loop);};id=requestAnimationFrame(loop);OV.onClose(()=>{on=false;cancelAnimationFrame(id);});}
+
+function setupDnD(root,handler){
+  let drag=null,sel=null;
+  const zoneAt=(x,y)=>document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains('dzone')&&root.contains(n));
+  const down=e=>{const el=e.target.closest&&e.target.closest('.dcard');if(!el||el.classList.contains('locked')||!root.contains(el))return;drag={el,x:e.clientX,y:e.clientY,gh:null};};
+  const move=e=>{if(!drag)return;
+    if(!drag.gh&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){const r=drag.el.getBoundingClientRect(),gh=drag.el.cloneNode(true);gh.classList.add('ghost');gh.style.width=r.width+'px';document.body.appendChild(gh);drag.gh=gh;drag.el.classList.add('dragging');if(sel){sel.classList.remove('sel');sel=null;}Snd.sfx('click');}
+    if(drag.gh){drag.gh.style.left=(e.clientX-drag.gh.offsetWidth/2)+'px';drag.gh.style.top=(e.clientY-drag.gh.offsetHeight/2)+'px';root.querySelectorAll('.dzone.over').forEach(z=>z.classList.remove('over'));const z=zoneAt(e.clientX,e.clientY);if(z)z.classList.add('over');e.preventDefault();}};
+  const up=e=>{if(!drag)return;const d=drag;drag=null;root.querySelectorAll('.dzone.over').forEach(z=>z.classList.remove('over'));
+    if(d.gh){d.gh.remove();d.el.classList.remove('dragging');const z=zoneAt(e.clientX,e.clientY);if(z)handler(d.el,z);}
+    else if(!d.el.classList.contains('locked')){if(sel===d.el){d.el.classList.remove('sel');sel=null;}else{if(sel)sel.classList.remove('sel');sel=d.el;d.el.classList.add('sel');Snd.sfx('click');}}};
+  const clk=e=>{const z=e.target.closest&&e.target.closest('.dzone');if(z&&sel&&root.contains(z)){const s=sel;s.classList.remove('sel');sel=null;handler(s,z);}};
+  root.addEventListener('pointerdown',down);addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);root.addEventListener('click',clk);
+  OV.onClose(()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);root.removeEventListener('pointerdown',down);root.removeEventListener('click',clk);document.querySelectorAll('.ghost').forEach(n=>n.remove());});
+}
+
+/* ============================== FLUJO: MINIJUEGO → APRENDIZAJE → FRAGMENTO ============================== */
+function startGame(i){
+  const fn=[gTimeline,gVillage,gFact,gRights,gMap,gAssembly,gDossier][i];Snd.sfx('whoosh');fn(i);
+}
+function finishMG(i,mis){
+  const L=LV[i],first=!st.mg[i],pts=Math.max(60,150-10*mis);
+  if(first){st.score+=pts;}st.mg[i]=true;st.done[i]=true;if(first)st.score+=200;save();updateHUD();Snd.sfx('ok');
+  OV.open('Aprendizaje · '+L.title,burst()+'<div class="fb ok"><b>¡Desafío completado!</b> '+(mis===0?'Sin errores.':'Errores: '+mis+'.')+(first?' +'+pts+' pts':' (repetición, sin puntos extra)')+'</div><div class="fb" style="margin-top:.6em"><b>¿Qué aprendimos?</b><br>'+L.mg.exp+'</div><div class="row2" style="margin-top:.8em;justify-content:flex-end"><button class="btn pri" id="rb">Recuperar fragmento de memoria ◆</button></div>',{nox:true});
+  $('rb').onclick=()=>showFragment(i);
+}
+function showFragment(i){
+  const L=LV[i],all=st.done.every(Boolean);Snd.sfx('frag');
+  OV.open('◆ Fragmento de memoria recuperado',burst()+'<div style="text-align:center"><div class="diamond"></div><h3 style="color:var(--gold)">'+L.fragmentName+'</h3><p style="color:var(--mu);margin:.4em 0 .8em">Insignia obtenida: <b style="color:var(--w)">'+L.badge+'</b> · Fragmentos '+st.done.filter(Boolean).length+'/7</p><div class="fb ok" style="text-align:left">'+L.summary+'</div><div class="row2" style="justify-content:center;margin-top:1em">'+
+    (!all&&i<6?'<button class="btn pri" id="fNext">Siguiente caso ▶</button>':'')+(all?'<button class="btn pri" id="fBoss">⚔ Enfrentar a EL OLVIDO</button>':'')+'<button class="btn" id="fMap">Mapa de los 7 casos</button><button class="btn" id="fStay">Seguir explorando</button></div></div>',{nox:true});
+  const n=$('fNext');if(n)n.onclick=()=>{OV.close();fadeTo(()=>startCase(i+1));};
+  const b=$('fBoss');if(b)b.onclick=()=>{OV.close();startBoss();};
+  $('fMap').onclick=openMap;$('fStay').onclick=()=>OV.close();
+}
+function startCase(i){st.lvl=i;save();OV.close();playCine(CINE[i],()=>startExpo(i));}
+
+/* ---------- 1. Línea de tiempo ---------- */
+function gTimeline(i){
+  const m=LV[i].mg;let mis=0,placed=0;const cards=shuffle(m.items.map((t,k)=>({t,k})));
+  const b=OV.open('Reto 1 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> ordenar 5 acontecimientos de 1980 a 1986 y el retorno.</div><p class="ins">'+m.ins+'</p><div class="tl"><div class="tlline"><i id="tlm"></i></div><div class="slots">'+m.items.map((_,k)=>'<div class="dzone slot" data-k="'+k+'"><b>'+(k+1)+'º momento</b><div class="slotc"></div></div>').join('')+'</div></div><div class="pool">'+cards.map(c=>'<div class="dcard" data-k="'+c.k+'">'+c.t+'</div>').join('')+'</div><div id="fb"></div>');
+  setupDnD(b,(el,z)=>{
+    if(z.classList.contains('filled')){bounce(el);fbk('bad','Ese momento de la línea de tiempo ya está ocupado.');return;}
+    const ek=+el.dataset.k,zk=+z.dataset.k;
+    if(ek===zk){z.querySelector('.slotc').appendChild(el);el.classList.add('locked');z.classList.add('filled');placed++;Snd.sfx('ok');$('tlm').style.left=(placed/5*96)+'%';fbk('ok','<b>¡Correcto!</b> ('+placed+'/5)');
+      if(placed===5){const s=document.createElement('div');s.className='stamp';s.textContent='RECONSTRUIDO';b.appendChild(s);Snd.sfx('stamp');setTimeout(()=>finishMG(i,mis),1500);}}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad',ek<zk?'Ese hecho ocurrió <b>antes</b> de este momento. Busca un casillero anterior.':'Ese hecho ocurrió <b>después</b> de este momento. Busca un casillero posterior.');}
+  });
+}
+/* ---------- 2. Reconstruir la comunidad ---------- */
+function gVillage(i){
+  const m=LV[i].mg;let mis=0,n=0;const prog=[0,0,0,0,0];const chips=shuffle(m.pairs.map((p,k)=>({c:p[1],k})));
+  const b=OV.open('Reto 2 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> asociar los 5 conceptos con su fragmento histórico para reconstruir Chungui.</div><p class="ins">'+m.ins+'</p><canvas id="vc" class="pxc" width="200" height="64"></canvas><div style="margin-top:.6em">'+m.pairs.map((p,k)=>'<div class="mrow"><div class="tx">'+p[0]+'</div><div class="dzone" data-k="'+k+'"></div></div>').join('')+'</div><div class="pool">'+chips.map(c=>'<div class="dcard" data-k="'+c.k+'" style="text-align:center;font-weight:bold">'+c.c+'</div>').join('')+'</div><div id="fb"></div>');
+  const vc=$('vc').getContext('2d');
+  const RR=(x,y,w,h,col)=>{vc.fillStyle=col;vc.fillRect(Math.round(x),Math.round(y),w,h);};
+  raf(ts=>{
+    for(let k=0;k<5;k++)prog[k]+=((k<n?1:0)-prog[k])*.08;
+    for(let y=0;y<44;y+=2)RR(0,y,200,2,mixc('#4a6a62','#c6d3c2',y/44));
+    RR(0,34,200,30,'#4a6a3e');for(let x=0;x<200;x++)RR(x,30+Math.round(4*Math.sin(x*.05)+3*Math.sin(x*.13)),1,6,'#5a7a4e');RR(0,50,200,14,'#3e5a34');
+    for(let x=0;x<200;x+=2)RR(x,52+((x*7)%5),1,1,'#587a48');
+    const X=[8,46,84,124,162];
+    for(let k=0;k<5;k++){const p=prog[k];if(p<.02)continue;vc.globalAlpha=Math.min(1,p*1.4);const x=X[k],oy=Math.round((1-p)*10),gy=56+oy;
+      if(k===0){RR(x,gy-14,22,14,'#c9a27a');for(let r=0;r<7;r++)RR(x-2+r,gy-21+r,26-r*2,1,'#7a3b2b');RR(x+9,gy-8,4,8,'#3a2414');}
+      else if(k===1){for(let r=0;r<4;r++){RR(x,gy-4-r*4,28,2,'#8a6a3a');for(let q=0;q<14;q++)RR(x+q*2,gy-7-r*4,1,3,'#6bb04a');}}
+      else if(k===2){RR(x,gy-16,30,16,'#efe6d0');RR(x-2,gy-18,34,3,'#9a3b2a');RR(x+13,gy-8,5,8,'#3a2414');RR(x+24,gy-30,1,14,'#555');RR(x+25,gy-30,5,2,'#d9342b');RR(x+25,gy-28,5,2,'#fff');}
+      else if(k===3){RR(x,gy-14,30,14,'#d8c8a0');RR(x-2,gy-17,34,3,'#6a6a72');for(let q=0;q<5;q++){RR(x+3+q*5,gy-6,2,2,'#e8d030');RR(x+3+q*5,gy-4,2,4,['#e07a5f','#4a6a8a','#c9a227','#8a5a9a','#6b8e23'][q]);}}
+      else{RR(x+8,gy-12,10,12,'#8a8a92');RR(x+10,gy-16,6,4,'#8a8a92');const f=Math.sin(ts*18)>0?1:0;RR(x+12,gy-22,2,5+f,'#ffd060');RR(x+11,gy-20,4,2,'#e8651a');}
+      vc.globalAlpha=1;}
+    for(let q=0;q<8;q++){const px=(q*27+ts*10)%200;RR(px,10+q*3,1,1,'#ffffff88');}
+  });
+  setupDnD(b,(el,z)=>{
+    if(z.classList.contains('filled')){bounce(el);return;}
+    if(el.dataset.k===z.dataset.k){z.appendChild(el);z.classList.add('filled');el.classList.add('locked');n++;Snd.sfx('ok');fbk('ok','<b>¡Construcción levantada!</b> ('+n+'/5)');if(n===5){Snd.sfx('stamp');setTimeout(()=>finishMG(i,mis),1400);}}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad','Ese concepto no corresponde a este fragmento. Relee el hecho y piensa en qué proceso describe.');}
+  });
+}
+/* ---------- 3. Hecho o interpretación ---------- */
+function gFact(i){
+  const m=LV[i].mg;let mis=0,n=0;const cards=shuffle(m.cards.map((c,k)=>({...c,k2:k})));
+  const b=OV.open('Reto 3 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> clasificar 6 documentos de archivo sobre Uchuraccay en HECHO o INTERPRETACIÓN.</div><p class="ins">'+m.ins+'</p><div class="pool" style="margin-top:0;border-top:0">'+cards.map(c=>'<div class="dcard" data-kind="'+c.k+'" data-i="'+c.k2+'">📄 '+c.t+'</div>').join('')+'</div><div class="bins"><div class="dzone" data-z="H"><h5>🗂 HECHO · se puede comprobar</h5></div><div class="dzone" data-z="I"><h5>💭 INTERPRETACIÓN · explica o valora</h5></div></div><div id="fb"></div>');
+  setupDnD(b,(el,z)=>{
+    const cd=m.cards[+el.dataset.i];
+    if(el.dataset.kind===z.dataset.z){z.appendChild(el);el.classList.add('locked');n++;Snd.sfx('ok');fbk('ok','<b>Correcto.</b> '+cd.e+'<br><small>Fuente: '+cd.src+'</small>');if(n===6){Snd.sfx('stamp');setTimeout(()=>finishMG(i,mis),2200);}}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad','Piensa: ¿esto se puede comprobar con registros o testimonios, o es una explicación sobre <i>por qué</i> ocurrió? Vuelve a intentarlo.');}
+  });
+}
+/* ---------- 4. Decisiones y derechos (balanza) ---------- */
+function gRights(i){
+  const m=LV[i].mg;let mis=0,k=0;
+  const draw=()=>{const sc=m.sc[k];
+    const b=OV.open('Reto 4 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> inclinar la balanza hacia el Estado de derecho con 3 decisiones.</div><p class="ins">'+m.ins+'</p><div class="scale"><div class="pole"></div><div class="base"></div><div class="beam" id="beam"><span class="l">DERECHOS</span><span class="r">ARBITRARIEDAD</span></div></div><div class="scen"><small>Situación '+(k+1)+' de 3</small><p style="margin-top:.3em">'+sc.p+'</p></div><div class="opts">'+sc.c.map((c,q)=>'<button class="opt" data-q="'+q+'">'+c+'</button>').join('')+'</div><div id="fb"></div>');
+    $('beam').style.transform='rotate('+(-k*4)+'deg)';
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+      const q=+btn.dataset.q;
+      if(q===sc.a){btn.classList.add('ok');b.querySelectorAll('.opt').forEach(x=>x.disabled=true);$('beam').style.transform='rotate('+(-(k+1)*4.5)+'deg)';Snd.sfx('ok');
+        fbk('ok','<b>Decisión fundamentada:</b> '+sc.e+'<div style="margin-top:.6em"><button class="btn pri sm" id="nx">'+(k<2?'Siguiente situación ▶':'Sellar el expediente ▶')+'</button></div>');
+        $('nx').onclick=()=>{k++;if(k<3)draw();else finishMG(i,mis);};}
+      else{mis++;btn.classList.add('bad');btn.disabled=true;$('beam').style.transform='rotate(14deg)';setTimeout(()=>{const bm=$('beam');if(bm)bm.style.transform='rotate('+(-k*4)+'deg)';},900);Snd.sfx('bad');fbk('bad','Esa decisión vulnera derechos fundamentales o debilita el Estado de derecho. La balanza se inclina hacia la arbitrariedad: elige la alternativa compatible con la Constitución y los derechos humanos.');}
+    });};
+  draw();
+}
+/* ---------- 5. Mapa de la memoria ---------- */
+function gMap(i){
+  const m=LV[i].mg;let mis=0,n=0;const chips=shuffle(m.pairs.map((p,k)=>({e:p[1],k})));
+  const b=OV.open('Reto 5 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> ubicar 4 acontecimientos en su lugar del mapa de la Selva Central.</div><p class="ins">'+m.ins+'</p><div class="mapbox"><canvas id="mc" class="pxc" width="160" height="100"></canvas>'+
+    '<span class="rl" style="left:22%;top:80%">Río Ene</span><span class="rl" style="left:84%;top:78%">Río Tambo</span><span class="rl" style="left:56%;top:6%">Río Ucayali</span>'+
+    m.pairs.map((p,k)=>'<div class="dzone mk" data-k="'+k+'" style="left:'+p[2]+'%;top:'+p[3]+'%"><b>'+p[0]+'</b></div>').join('')+'</div><div class="pool">'+chips.map(c=>'<div class="dcard" data-k="'+c.k+'">'+c.e+'</div>').join('')+'</div><div id="fb"></div>');
+  const x=$('mc').getContext('2d');const RR=(a,b2,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b2),w,h);};
+  RR(0,0,160,100,'#1f5a3a');for(let q=0;q<260;q++){const px=rs(q)*160,py=rs(q+400)*100,r=2+rs(q+800)*4;RR(px,py,r,r,q%3?'#2a7048':'#1a4a30');RR(px+1,py,r-1,r-1,q%2?'#3a8a58':'#2f7a4c');}
+  const rp=(pts,w)=>{for(let q=0;q<pts.length-1;q++){const a=pts[q],c2=pts[q+1],nn=Math.ceil(Math.hypot(c2[0]-a[0],c2[1]-a[1]));for(let u=0;u<=nn;u++){const f=u/nn,px=a[0]+(c2[0]-a[0])*f+Math.sin(f*5+q)*1.2,py=a[1]+(c2[1]-a[1])*f;RR(px-w/2,py-w/2,w,w,'#2f7fc1');RR(px-w/4,py-w/2,w/2,1,'#7fc0ee');}}};
+  rp([[14,98],[40,78],[62,50],[80,26]],3);rp([[150,98],[120,76],[98,50],[80,26]],3);rp([[80,26],[82,10],[80,0]],4);
+  setupDnD(b,(el,z)=>{
+    if(z.classList.contains('filled')){bounce(el);return;}
+    if(el.dataset.k===z.dataset.k){z.appendChild(el);z.classList.add('filled');el.classList.add('locked');n++;Snd.sfx('ok');fbk('ok','<b>¡Lugar ubicado!</b> ('+n+'/4)');if(n===4){Snd.sfx('stamp');setTimeout(()=>finishMG(i,mis),1400);}}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad','Ese acontecimiento no ocurrió en este lugar. Recuerda lo que dijeron los testigos de la Selva Central.');}
+  });
+}
+/* ---------- 6. Asamblea ciudadana ---------- */
+function gAssembly(i){
+  const m=LV[i].mg;let mis=0,k=0,target=4,shown=4,okc=0;const bars=[0,0,0],names=['PARTICIPACIÓN','SOLIDARIDAD','DERECHOS'];
+  const draw=()=>{
+    const sc=m.sc[k];
+    const b=OV.open('Reto 6 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> sumar vecinos y llenar las 3 barras con decisiones que fortalezcan la democracia.</div><p class="ins">'+m.ins+'</p><canvas id="ac" class="pxc" width="200" height="70"></canvas><div class="bars">'+names.map((nm,q)=>'<div class="bar2">'+nm+'<div><i id="b'+q+'" style="width:'+bars[q]+'%"></i></div></div>').join('')+'</div><div class="scen"><small>Asamblea · '+(k+1)+' de 3</small><p style="margin-top:.3em">'+sc.p+'</p></div><div class="opts">'+sc.c.map((c,q)=>'<button class="opt" data-q="'+q+'">'+c+'</button>').join('')+'</div><div id="fb"></div>');
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+      const q=+btn.dataset.q;
+      if(q===sc.a){b.querySelectorAll('.opt').forEach(x=>x.disabled=true);btn.classList.add('ok');bars[k]=100;$('b'+k).style.width='100%';okc++;target=4+okc*4;Snd.sfx('ok');
+        fbk('ok','<b>Decisión fundamentada:</b> '+sc.e+'<div style="margin-top:.6em"><button class="btn pri sm" id="nx">'+(k<2?'Siguiente punto ▶':'Ir a la votación secreta ▶')+'</button></div>');
+        $('nx').onclick=()=>{k++;if(k<3)draw();else ballot();};}
+      else{mis++;btn.classList.add('bad');btn.disabled=true;shown=Math.max(2,shown-3);Snd.sfx('bad');fbk('bad','Esa decisión debilita la democracia vecinal: algunos vecinos se retiran de la asamblea. Elige la alternativa que protege la participación y los derechos.');}
+    });
+    startCanvas();
+  };
+  const ballot=()=>{
+    const b=OV.open('Reto 6 · Voto secreto','<div class="goal"><b>ÚLTIMO PASO:</b> emite tu voto secreto arrastrando la cédula al ánfora.</div><canvas id="ac" class="pxc" width="200" height="70"></canvas><div class="bars">'+names.map((nm,q)=>'<div class="bar2">'+nm+'<div><i style="width:100%"></i></div></div>').join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin-top:.6em;align-items:center"><div class="dcard" data-k="v" style="text-align:center;background:#f5f0e6;color:#1c1915;font-weight:bold">🗳 CÉDULA DE VOTO<br><small>Arrástrame al ánfora</small></div><div class="dzone" data-z="a" style="text-align:center;min-height:5em;font-weight:bold;color:var(--gold)">ÁNFORA · VOTO SECRETO</div></div><div id="fb"></div>');
+    startCanvas();
+    setupDnD(b,(el,z)=>{if(z.dataset.z==='a'){el.classList.add('locked');z.appendChild(el);el.style.transform='scale(.5)';Snd.sfx('stamp');target=22;fbk('ok','<b>Voto secreto emitido.</b> La asamblea ratifica a sus autoridades: la democracia directa de las UCV fue el escudo de Huaycán.');setTimeout(()=>finishMG(i,mis),1800);}else bounce(el);});
+  };
+  function startCanvas(){const ac=$('ac').getContext('2d');const RR=(x,y,w,h,col)=>{ac.fillStyle=col;ac.fillRect(Math.round(x),Math.round(y),w,h);};
+    raf(ts=>{shown+=(target-shown)*.04;
+      for(let y=0;y<40;y+=2)RR(0,y,200,2,mixc('#6a5a72','#f6c898',y/40));RR(0,40,200,30,'#b8a078');for(let q=0;q<40;q++)RR(rs(q)*200,42+rs(q+3)*28,2,1,'#a08c62');
+      for(let q=0;q<26;q++)RR(rs(q+10)*200,26+rs(q+20)*14,8,5,['#d8b078','#c8704a','#8a8a92','#e8d0a0'][q%4]);
+      RR(30,22,140,3,'#e8e0c8');RR(78,12,44,10,'#e8e0c8');RR(80,14,40,6,'#335c67');
+      RR(150,48,16,12,'#6a4a2a');RR(150,48,16,3,'#8a6a3a');RR(156,46,5,2,'#111');
+      const nn=Math.round(shown);for(let q=0;q<nn;q++){const col=q%8,row=Math.floor(q/8),x=18+col*16+(row%2)*7,y=52+row*9;const up=okc>0&&Math.sin(ts*4+q)>.2;
+        RR(x,y-6,3,3,'#d9a07a');RR(x-1,y-3,5,5,['#e07a5f','#4a6a8a','#c9a227','#8a5a9a','#6b8e23','#d8703a'][q%6]);RR(x,y+2,1,2,'#222');RR(x+2,y+2,1,2,'#222');if(up){RR(x-2,y-8,1,4,'#d9a07a');RR(x+4,y-8,1,4,'#d9a07a');}}
+    });}
+  draw();
+}
+/* ---------- 7. Expediente universitario ---------- */
+function gDossier(i){
+  const m=LV[i].mg;let mis=0,n=0;const cards=shuffle(m.cards.map((c,k)=>({...c,k2:k})));
+  const b=OV.open('Reto 7 · '+m.name,'<div class="goal"><b>OBJETIVO:</b> contrastar la CVR con Amnistía Internacional AMR 46/053/1992 y estampar el sello final.</div><p class="ins">'+m.ins+'</p><div class="cols3"><div><h5>📘 CVR<br><small>Tomo V, cap. 2.21</small></h5><div class="dzone" data-z="C"></div></div><div><h5>📗 AMNISTÍA INT.<br><small>AMR 46/053/1992</small></h5><div class="dzone" data-z="A"></div></div><div><h5>⚖ AMBAS FUENTES<br><small>coinciden</small></h5><div class="dzone" data-z="B"></div></div></div><div class="pool">'+cards.map(c=>'<div class="dcard" data-kind="'+c.k+'" data-i="'+c.k2+'">'+c.t+'</div>').join('')+'</div><div id="fb"></div><div id="stp"></div>');
+  setupDnD(b,(el,z)=>{
+    if(el.dataset.kind===z.dataset.z){z.appendChild(el);el.classList.add('locked');n++;Snd.sfx('stamp');fbk('ok','<b>VERIFICADO.</b> '+m.cards[+el.dataset.i].e);
+      if(n===6)setTimeout(stamp,1200);}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad','Revisa a qué fuente corresponde este hallazgo: ¿lo registra solo la CVR, solo Amnistía Internacional, o ambas?');}
+  });
+  function stamp(){const s=m.st;$('stp').innerHTML='<div class="scen" style="margin-top:.8em;border-color:var(--gold)"><small>'+s.p+'</small></div><div class="opts">'+s.c.map((c,q)=>'<button class="opt" data-q="'+q+'">'+c+'</button>').join('')+'</div>';
+    $('ovp').scrollTop=$('ovp').scrollHeight;
+    b.querySelectorAll('#stp .opt').forEach(btn=>btn.onclick=()=>{const q=+btn.dataset.q;
+      if(q===s.a){btn.classList.add('ok');b.querySelectorAll('#stp .opt').forEach(x=>x.disabled=true);Snd.sfx('stamp');const st2=document.createElement('div');st2.className='stamp';st2.textContent='EXPEDIENTE CERRADO';b.appendChild(st2);fbk('ok','<b>Sello correcto:</b> '+s.e);setTimeout(()=>finishMG(i,mis),2200);}
+      else{mis++;btn.classList.add('bad');btn.disabled=true;Snd.sfx('bad');fbk('bad','Ese sello no corresponde al expediente. Revisa el efecto real del DL 726 sobre la autonomía universitaria.');}});}
+}
+
+/* ============================== MAPA, ARCHIVO, PAUSA ============================== */
+function openMap(){
+  const dc=st.done.filter(Boolean).length;
+  OV.open('Mapa de los 7 Casos (1980–1996)','<p style="margin-bottom:.6em">Fragmentos de memoria recuperados: <b style="color:var(--gold)">'+dc+' / 7</b></p><div class="lvg">'+LV.map((L,k)=>'<div class="lvc '+(st.done[k]?'d':'')+'"><div><h4>'+(st.done[k]?'◆':'◇')+' Caso '+(k+1)+': '+L.title+'</h4><p>'+L.code+' · '+L.subtitle+'</p></div><div class="row2"><button class="btn sm pri" data-sc="'+k+'">▶ Ver escena</button><button class="btn sm" data-ex="'+k+'">Explorar</button></div></div>').join('')+'</div><div style="margin-top:.9em;padding-top:.7em;border-top:2px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap"><span>Desafío final: <b>EL OLVIDO</b> (requiere los 7 fragmentos)</span><button class="btn pri" id="mBoss" '+(dc<7?'disabled':'')+'>'+(dc<7?'Bloqueado ('+dc+'/7)':'⚔ Entrar a la Biblioteca Oscura')+'</button></div>');
+  $('ovb').querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{OV.close();fadeTo(()=>startCase(+x.dataset.sc));});
+  $('ovb').querySelectorAll('[data-ex]').forEach(x=>x.onclick=()=>{OV.close();fadeTo(()=>enterExplore(+x.dataset.ex,true));});
+  const bb=$('mBoss');if(bb&&dc===7)bb.onclick=()=>{OV.close();startBoss();};
+}
+function openArchive(){
+  let h='<p style="margin-bottom:.6em">Consulta los fragmentos recuperados, los documentos leídos y la línea de tiempo integrada del Tomo V de la CVR.</p><h4 style="color:var(--gold);margin:.4em 0">Fragmentos de memoria</h4>';
+  LV.forEach((L,k)=>{const u=st.done[k];h+='<div class="scen"><b style="color:var(--gold)">'+(u?'◆':'🔒')+' '+L.fragmentName+' ('+L.code+')</b><p style="font-size:.85em;margin-top:.3em;color:'+(u?'var(--w)':'var(--mu)')+'">'+(u?L.summary:'Completa este caso para desbloquear su síntesis histórica.')+'</p></div>';});
+  h+='<h4 style="color:var(--gold);margin:.8em 0 .4em">Documentos históricos</h4>';let nd=0;
+  LV.forEach(L=>L.docs.forEach(d=>{if(st.docs[d.id]){nd++;h+='<div class="scen"><b>'+d.t+'</b><p style="font-size:.85em;margin-top:.3em">'+d.x2+'</p></div>';}}));
+  if(!nd)h+='<div class="fb">Aún no has leído documentos. Explora los escenarios y recógelos con [E].</div>';
+  h+='<h4 style="color:var(--gold);margin:.8em 0 .4em">Línea de tiempo integrada</h4>';
+  TIMELINE.forEach(t=>{const u=st.done[t[2]];h+='<div class="scen" style="padding:.35em .7em"><b style="color:var(--gold)">'+t[0]+'</b> · '+(u?t[1]:'🔒 (completa el caso '+(t[2]+1)+')')+'</div>';});
+  OV.open('Archivo Histórico de la Memoria',h);
+}
+function openPause(){
+  if(paused)return;paused=true;
+  OV.open('Juego en pausa','<p style="margin-bottom:.7em">Tu progreso se guarda automáticamente en este navegador.</p><div style="display:flex;flex-direction:column;gap:.5em"><button class="btn pri" id="pR">Reanudar</button><div class="pill" style="justify-content:space-between">Volumen <input id="pV" type="range" min="0" max="1" step="0.05" value="'+Snd.v+'"></div><div class="row2"><button class="btn" id="pM">Música: '+(Snd.on?'ON':'OFF')+'</button><button class="btn" id="pVz">Voz: '+(Voz.on?'ON':'OFF')+'</button></div><button class="btn" id="pMap">Mapa de los 7 casos</button><button class="btn" id="pMenu">Guardar y salir al menú</button></div>',{nox:true});
+  OV.onClose(()=>{paused=false;});
+  $('pR').onclick=()=>OV.close();$('pV').oninput=e=>Snd.vol(e.target.value);
+  $('pM').onclick=()=>{const o=Snd.toggle();$('pM').textContent='Música: '+(o?'ON':'OFF');updAud();};
+  $('pVz').onclick=()=>{Voz.on=!Voz.on;if(!Voz.on)Voz.stop();$('pVz').textContent='Voz: '+(Voz.on?'ON':'OFF');updAud();};
+  $('pMap').onclick=()=>openMap();$('pMenu').onclick=()=>{save();OV.close();toMenu();};
+}
+function toMenu(){OV.close();Dlg.open=false;cine=null;expoS=null;Voz.stop();hideUI();mode='menu';$('menu').classList.add('on');Snd.setTheme('menu');refreshCont();$('fade').style.opacity=0;}
+
+/* ============================== JEFE FINAL: EL OLVIDO ============================== */
+let B={hp:100,steps:0,lan:0,flash:0,hearts:3};
+const TOTAL=15;
+function startBoss(){OV.close();hideUI();playCine(CINE_B1,()=>{B={hp:100,steps:0,lan:0,flash:0,hearts:3};mode='boss';bossP1();});}
+function bossHead(ph,title){return '<div class="bhead"><div><b style="color:var(--gold)">FASE '+ph+' DE 3 · '+title+'</b><div class="bbar" style="margin-top:.3em"><i id="bhp" style="width:'+B.hp+'%"></i></div><small>BARRERA DE EL OLVIDO</small></div><div style="text-align:right"><span class="hearts" id="bhe">'+'♥'.repeat(B.hearts)+'♡'.repeat(3-B.hearts)+'</span><br><small>LUZ DE LA MEMORIA</small></div></div>';}
+function bossHit(){B.steps++;B.hp=Math.max(0,100-B.steps*100/TOTAL);B.flash=1;Snd.sfx('ok');const e=$('bhp');if(e)e.style.width=B.hp+'%';}
+function bossHurt(){B.hearts--;B.flash=-1;Snd.sfx('bad');const e=$('bhe');if(e)e.textContent='♥'.repeat(Math.max(0,B.hearts))+'♡'.repeat(3-Math.max(0,B.hearts));}
+function bossFail(retry){OV.open('El Olvido gana terreno','<div class="fb bad"><b>Tu luz de memoria se apagó.</b> El Olvido se fortalece cuando dudamos de lo que sabemos. Respira, repasa lo aprendido y vuelve a intentarlo: no se pierde tu progreso.</div><div class="row2" style="margin-top:.8em"><button class="btn pri" id="rt">Reintentar la fase</button></div>',{boss:true,nox:true});$('rt').onclick=retry;}
+function bossP1(){
+  B.steps=0;B.hp=100;B.hearts=3;let idx=0,locked=false,el=0,DUR=19;
+  const render=()=>{const it=BOSS.p1[idx];locked=false;el=0;
+    const b=OV.open('⚔ Desafío final · EL OLVIDO',bossHead(1,'RUMORES QUE CAEN')+'<p class="ins" style="font-size:.85em">Un rumor cae desde las estanterías. Decide si es <b>VERDADERO</b> o <b>FALSO</b> antes de que llegue al suelo (teclas ← / →).</p><div class="arena" id="ar"><div class="pbox rumor" id="ru" style="font-size:.88em;padding:.5em .7em">'+it.s+'</div></div><div class="row2"><button class="btn" id="bT">◀ VERDADERO</button><button class="btn" id="bF">FALSO ▶</button></div><div id="fb"></div>',{boss:true,nox:true});
+    const ans=v=>{if(locked)return;locked=true;
+      if(v===it.a){bossHit();fbk('ok','<b>¡Barrera debilitada!</b> '+it.e+'<div style="margin-top:.5em"><button class="btn pri sm" id="nx">Continuar ▶</button></div>');}
+      else{bossHurt();fbk('bad',(v===null?'<b>El rumor tocó el suelo.</b> ':'<b>El Olvido te confunde.</b> ')+it.e+'<div style="margin-top:.5em"><button class="btn pri sm" id="nx">Continuar ▶</button></div>');}
+      $('nx').onclick=()=>{if(B.hearts<=0)return bossFail(bossP1);idx++;if(idx<BOSS.p1.length)render();else phaseBanner(2,bossP2);};
+      if(B.hearts<=0){$('nx').textContent='Continuar ▶';}};
+    $('bT').onclick=()=>ans(true);$('bF').onclick=()=>ans(false);
+    const kh=e=>{if(e.key==='ArrowLeft')ans(true);else if(e.key==='ArrowRight')ans(false);};addEventListener('keydown',kh);OV.onClose(()=>removeEventListener('keydown',kh));
+    raf(()=>{if(locked)return;el+=1/60;const ar=$('ar'),ru=$('ru');if(!ar||!ru)return;const p=Math.min(1,el/DUR);ru.style.top=Math.round(p*(ar.clientHeight-ru.offsetHeight))+'px';if(p>=1)ans(null);});
+  };
+  render();
+}
+function phaseBanner(n,next){
+  OV.open('EL OLVIDO se transforma','<div style="text-align:center"><h3 style="color:var(--gold)">FASE '+n+' DE 3</h3><p style="margin:.6em 0">'+(n===2?'Las estanterías se oscurecen. Enciende las lámparas de la biblioteca con razonamiento y derechos humanos.':'Solo queda el Libro de la Memoria. Reconstrúyelo con lo que aprendiste en los siete casos.')+'</p><button class="btn pri" id="pb">Continuar ▶</button></div>',{boss:true,nox:true});B.flash=1;Snd.sfx('whoosh');$('pb').onclick=next;
+}
+function bossP2(){
+  B.steps=4;B.hp=100-4*100/TOTAL;B.hearts=3;B.lan=0;let idx=0;
+  const render=()=>{const it=BOSS.p2[idx];
+    const b=OV.open('⚔ Desafío final · EL OLVIDO',bossHead(2,'LA MEMORIA Y LOS DERECHOS')+'<div class="scen"><b>'+it.q+'</b></div><div class="opts">'+it.o.map((o,q)=>'<button class="opt" data-q="'+q+'">📖 '+o+'</button>').join('')+'</div><div id="fb"></div>',{boss:true,nox:true});
+    b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{const q=+btn.dataset.q;
+      if(q===it.a){b.querySelectorAll('.opt').forEach(x=>x.disabled=true);btn.classList.add('ok');B.lan++;bossHit();fbk('ok','<b>¡Una lámpara se enciende!</b> '+it.e+'<div style="margin-top:.5em"><button class="btn pri sm" id="nx">Continuar ▶</button></div>');$('nx').onclick=()=>{idx++;if(idx<BOSS.p2.length)render();else phaseBanner(3,bossP3);};}
+      else{btn.classList.add('bad');btn.disabled=true;bossHurt();if(B.hearts<=0)return bossFail(bossP2);fbk('bad','Esa respuesta debilita tu luz. Elige la postura sustentada en los derechos humanos y la ciudadanía democrática.');}});
+  };
+  render();
+}
+function bossP3(){
+  B.steps=7;B.hp=100-7*100/TOTAL;B.hearts=3;let n=0,mis=0;
+  const cards=shuffle(BOSS.book.map((x,k)=>({d:x[1],k})));
+  const b=OV.open('⚔ Desafío final · EL OLVIDO',bossHead(3,'EL LIBRO DE LA MEMORIA')+'<p class="ins" style="font-size:.85em">Reconstruye el Libro: arrastra cada dato a la página del caso al que pertenece.</p><div class="mrow" style="grid-template-columns:repeat(auto-fit,minmax(11em,1fr))">'+BOSS.book.map((x,k)=>'<div class="dzone" data-k="'+k+'" style="text-align:center"><b style="color:var(--gold);font-size:.8em">'+x[0]+'</b></div>').join('')+'</div><div class="pool">'+cards.map(c=>'<div class="dcard" data-k="'+c.k+'" style="font-size:.78em">'+c.d+'</div>').join('')+'</div><div id="fb"></div>',{boss:true,nox:true});
+  setupDnD(b,(el,z)=>{
+    if(z.classList.contains('filled')){bounce(el);return;}
+    if(el.dataset.k===z.dataset.k){z.appendChild(el);z.classList.add('filled');el.classList.add('locked');n++;bossHit();fbk('ok','<b>¡Página restaurada!</b> ('+n+'/7)');if(n===7)setTimeout(final,1000);}
+    else{mis++;Snd.sfx('bad');bounce(el);fbk('bad','Ese dato pertenece a otro caso. Recuerda los siete escenarios que recorriste.');}
+  });
+  function final(){const f=BOSS.fin;OV.open('⚔ Desafío final · EL OLVIDO',bossHead(3,'EL ÚLTIMO ARGUMENTO')+'<div class="scen"><b>'+f.q+'</b></div><div class="opts">'+f.o.map((o,q)=>'<button class="opt" data-q="'+q+'">'+o+'</button>').join('')+'</div><div id="fb"></div>',{boss:true,nox:true});
+    $('ovb').querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{const q=+btn.dataset.q;
+      if(q===f.a){$('ovb').querySelectorAll('.opt').forEach(x=>x.disabled=true);btn.classList.add('ok');bossHit();st.score+=500;save();fbk('ok','<b>El Olvido se desvanece.</b> '+f.e+'<div style="margin-top:.5em"><button class="btn pri sm" id="nx">Ver la escena final ▶</button></div>');$('nx').onclick=()=>{OV.close();playCine(CINE_B2,showDiploma);};}
+      else{btn.classList.add('bad');btn.disabled=true;Snd.sfx('bad');fbk('bad','El Olvido insiste. Piensa en lo que significan las víctimas, la justicia y el «nunca más».');}});}
+}
+function drawBoss(t){
+  library(t,B.lan,0,1);const fl=B.flash;const sx=fl>0?Math.sin(t*60)*fl*2:0;
+  const al=.3+.7*(B.hp/100);olvido(160+sx,150,t,al,1);
+  if(B.flash!==0){const k=Math.abs(B.flash);tint(B.flash>0?'#ffe494':'#d9534f',k*.35);B.flash*=.92;if(Math.abs(B.flash)<.03)B.flash=0;}
+  if(B.steps>=4)for(let i=0;i<Math.min(B.steps,15);i++)R(10+i*21,174,16,3,i<B.steps?'#f4c44e':'#222');
+  present([160,90,1]);
+}
+
+/* ============================== DIPLOMA ============================== */
+function showDiploma(){
+  st.boss=true;mode='end';hideUI();save();Snd.setTheme('fin');Snd.sfx('frag');
+  const today=new Date().toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  OV.open('Conclusión: Guardián de la Memoria',burst()+'<div style="text-align:center;margin-bottom:.8em"><div style="color:var(--gold);letter-spacing:.15em;font-size:.8em">LOS SIETE FRAGMENTOS SE UNEN EN EL LIBRO DE LA MEMORIA</div><h3 style="color:var(--gold);margin:.4em 0">«LA MEMORIA ES EL PRIMER PASO PARA CONSTRUIR UN FUTURO DIFERENTE»</h3></div>'+
+   '<div id="dipArea" class="dip"><div style="font-size:.75em;letter-spacing:.15em;color:#7a4e08">REPÚBLICA DEL PERÚ · PROYECTO DE MEMORIA Y CIUDADANÍA</div><h2>DIPLOMA DEL GUARDIÁN DE LA MEMORIA</h2><p>Se otorga el presente reconocimiento a:</p><input id="dName" type="text" value="'+esc(st.name)+'" placeholder="Escribe tu nombre aquí"><p style="font-size:.85em;max-width:36em;margin:.4em auto;line-height:1.45">Por haber recorrido los siete escenarios históricos del Tomo V, Capítulo 2 del Informe Final de la Comisión de la Verdad y Reconciliación (1980–1996), superando al Olvido mediante el análisis crítico, la empatía y la defensa de los Derechos Humanos.</p><div class="seal">GUARDIÁN<br>MEMORIA</div><div style="display:flex;justify-content:space-around;font-size:.78em;margin-top:.5em;flex-wrap:wrap;gap:.4em"><span><b>Casos:</b> 7 / 7</span><span><b>Puntuación:</b> '+st.score+' pts</span><span><b>Fecha:</b> '+today+'</span></div></div>'+
+   '<div class="fb ok" style="margin-top:.9em"><b>Conclusión educativa:</b><br>Los siete casos muestran que la violencia afectó a comunidades rurales, pueblos amazónicos, estudiantes universitarios y organizaciones vecinales. Los grupos subversivos y los agentes estatales que cometieron graves violaciones vulneraron los derechos fundamentales y dañaron el Estado de derecho. Frente a ello, las comunidades, los estudiantes y las organizaciones civiles demostraron que la solidaridad, la autonomía y la organización ciudadana son fundamentales para defender la dignidad humana.<br><br><i>Recordar no significa vivir en el resentimiento. Significa reconocer a las víctimas, comprender nuestra historia, exigir justicia y comprometernos a que estos hechos no vuelvan a repetirse.</i></div>'+
+   '<div style="text-align:center;margin-top:.8em;color:var(--gold);font-weight:bold">ECOS DE LA MEMORIA · «Siete historias. Una memoria. Un compromiso con el futuro»</div><div class="row2" style="justify-content:center;margin-top:.7em"><button class="btn pri" id="dP">🖨 Imprimir / Guardar diploma</button><button class="btn" id="dA">Archivo histórico</button><button class="btn" id="dM">Volver al menú</button><button class="btn" id="dR">Jugar nuevamente</button></div>',{nox:true});
+  $('dName').oninput=e=>{st.name=e.target.value;save();};$('dP').onclick=()=>print();$('dA').onclick=openArchive;$('dM').onclick=toMenu;
+  $('dR').onclick=()=>{st=blank();save();OV.close();fadeTo(()=>startCase(0));};
+}
+
+/* ============================== MENÚ Y EVENTOS ============================== */
+function updAud(){$('bMus').style.opacity=Snd.on?1:.4;$('bVoz').style.opacity=Voz.on?1:.4;}
+$('bMus').onclick=()=>{Snd.init();Snd.toggle();updAud();};
+$('bVoz').onclick=()=>{Snd.init();Voz.on=!Voz.on;if(!Voz.on)Voz.stop();updAud();};
+if(!Voz.ok)$('bVoz').style.display='none';
+$('bNew').onclick=()=>{Snd.init();Snd.sfx('click');st=blank();save();$('menu').classList.remove('on');mode='prologue';
+  Dlg.say('El Archivo de la Memoria','Prólogo · Perú (1980–1996)',['Al ingresar al antiguo Archivo de la Memoria, descubres que sus páginas están fragmentadas y que los recuerdos de siete escenarios históricos han quedado dispersos.','La historia no está formada únicamente por fechas y acontecimientos. Está formada por personas, comunidades, decisiones y derechos.','Para comprender lo ocurrido, tendrás que mirar cada caso como una película, recorrer los lugares, escuchar las historias, reconstruir los hechos y descubrir por qué la memoria es fundamental para construir un país más justo.'],()=>fadeTo(()=>startCase(0)),true);};
+$('bCont').onclick=()=>{Snd.init();Snd.sfx('click');if(load()){$('menu').classList.remove('on');fadeTo(()=>enterExplore(st.lvl,false));}};
+$('bHow').onclick=()=>{Snd.init();OV.open('Cómo jugar · Ecos de la Memoria','<ul style="padding-left:1.2em;line-height:1.7"><li>Cada caso empieza con una <b>escena cinematográfica de 15 segundos</b> (con narración y subtítulos), seguida de una <b>exposición histórica</b>.</li><li><b>Explorar:</b> WASD o flechas (en celular, cruceta táctil). Acércate a testigos y documentos y pulsa <b>[E]</b> o <b>Espacio</b> (botón HABLAR).</li><li><b>Reto de memoria:</b> con al menos 2 pistas, entra al portal dorado ★ o pulsa <b>[M]</b> (botón RETO). Cada caso tiene un juego distinto: arrastra y suelta tarjetas, mapas, balanza, asamblea y expediente. En pantallas táctiles también puedes <b>tocar una tarjeta y luego su destino</b>.</li><li><b>Pausa:</b> tecla Esc o botón Pausa. Música y voz se controlan con los botones de arriba a la derecha.</li><li><b>Desafío final:</b> con los 7 fragmentos, enfrenta a EL OLVIDO en tres fases, sin combates violentos: con memoria.</li></ul>');};
+$('bCred').onclick=()=>{Snd.init();OV.open('Créditos y fuentes históricas','<p style="margin-bottom:.6em"><b>Videojuego educativo:</b> ECOS DE LA MEMORIA — Perú: historias que no deben olvidarse.</p><p style="margin-bottom:.6em"><b>Base documental:</b> Comisión de la Verdad y Reconciliación (CVR, 2003), <i>Informe Final</i>, Tomo V, Capítulo 2 («Historias representativas de la violencia»):</p><ul style="padding-left:1.2em;line-height:1.6;font-size:.9em"><li>2.1 El campo ayacuchano (Cangallo, Vilcashuamán y Accomarca).</li><li>2.3 Chungui y Oreja de Perro.</li><li>2.4 Uchuraccay (contraste con el Informe de la Comisión de 1983).</li><li>2.7 Molinos (Jauja, Junín).</li><li>2.8 Los pueblos asháninkas (cuencas del Ene y Tambo; testimonio de Pablo Santoma).</li><li>2.13 Huaycán (Comunidad Autogestionaria y Pascuala Rosado).</li><li>2.21 Universidad Nacional del Centro del Perú (UNCP, Huancayo; contraste con Amnistía Internacional AMR 46/053/1992).</li></ul><p style="margin-top:.7em;font-size:.85em;color:var(--mu)">Las escenas son representaciones respetuosas y no gráficas con fines educativos y de memoria. Los testimonios se basan en el contenido del proyecto original; el mapa del reto amazónico es esquemático y no está a escala.</p>');};
+$('bMap').onclick=()=>{if(mode==='explore')openMap();};
+$('bArc').onclick=()=>{if(mode==='explore')openArchive();};
+$('bPause').onclick=()=>{if(mode==='explore'||mode==='cine'||mode==='expo')openPause();};
+$('tE').onclick=()=>{if(Dlg.open)Dlg.next();else interact();};
+$('tM').onclick=()=>{if(Dlg.open)Dlg.next();else openChallenge();};
+document.querySelectorAll('.tb[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true;},off=e=>{e.preventDefault();keys[k]=false;};
+  b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off);b.addEventListener('touchcancel',off);b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);});
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  const k=e.key.toLowerCase();keys[k]=true;
+  if(k==='escape'){if(OV.on&&paused)OV.close();else if(!OV.on)openPause();else if($('ovx').style.display!=='none')OV.close();return;}
+  if(Dlg.open&&(k==='enter'||k===' '||k==='e')){e.preventDefault();Dlg.next();return;}
+  if(mode==='explore'&&!OV.on&&!Dlg.open){if(k==='e'||k===' '){e.preventDefault();interact();}else if(k==='m'){e.preventDefault();openChallenge();}}
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
+
+/* ============================== BUCLE PRINCIPAL ============================== */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  try{
+    Dlg.tick(dt);
+    if(mode==='menu'||mode==='prologue'){drawMenu(t);present([160+Math.sin(t*.2)*10,90,1.08]);}
+    else if(mode==='cine'&&cine){updCine(dt);if(cine)drawCine();}
+    else if(mode==='expo'&&expoS){drawExpo(paused?0:dt);}
+    else if(mode==='explore'){updExplore(dt);drawExplore(t);present([160,90,1]);}
+    else if(mode==='boss'){drawBoss(t);}
+    else if(mode==='end'){library(t,7,1,1);present([160,90,1]);}
+  }catch(err){console.error(err);}
+  requestAnimationFrame(frame);
+}
+updAud();refreshCont();Snd.setTheme('menu');$('menu').classList.add('on');
+addEventListener('pointerdown',()=>Snd.init(),{once:true});
+requestAnimationFrame(frame);
+window.__ecos={st:()=>st,startCase,playCine,CINE,LV,enterExplore,startGame,startBoss,showDiploma,openMap,openArchive,get mode(){return mode;},endCine,Dlg,OV};
+
+/* =====================================================================
+   PARCHE «ECOS DE LA MEMORIA» · Cinemáticas de 35 s
+   Mejoras integradas: cinemáticas de 35 s, prólogo, voz en cola y postproducción
+   ===================================================================== */
+(()=>{
+/* ---------- Tiempos: 7 subtítulos de 5 s, 4 actos reescalados ---------- */
+const TS7=[.3,5,10,15,20,25,30];
+const PW=(xs,ys)=>t=>{for(let i=0;i<xs.length-1;i++)if(t<xs[i+1])return lerp(ys[i],ys[i+1],(t-xs[i])/(xs[i+1]-xs[i]));return ys[ys.length-1];};
+const ACT35=PW([0,5,15,25,35],[0,3,7,11,15]); // 0–5 contexto · 5–15 protagonistas · 15–25 hechos · 25–35 consecuencias y reflexión
+
+const SUB35=[
+ ['Ayacucho, 1980. En las alturas de Cangallo y Vilcashuamán, el Estado casi no llegaba.',
+  'Comunidades quechuahablantes vivían de la chacra, sin postas, carreteras ni jueces.',
+  'En varias escuelas rurales, maestros ligados al PCP-SL captaban a jóvenes sin oportunidades.',
+  'El 17 de mayo de 1980, en Chuschi, el PCP-SL quemó ánforas electorales e inició su guerra.',
+  'Desde 1983, las Fuerzas Armadas asumieron el control y los campesinos quedaron entre dos fuegos.',
+  'En agosto de 1985, en Llocllapampa, Accomarca, una patrulla militar ejecutó a decenas de campesinos.',
+  'El caso pasó al fuero militar. Muchas familias huyeron y el campo ayacuchano se despobló.'],
+ ['También en Ayacucho, en La Mar, están Chungui y Oreja de Perro: montes fríos y bosques.',
+  'Las familias vivían de la tierra y del trabajo colectivo: el ayni y la minka.',
+  'El PCP-SL destruyó a las autoridades tradicionales y usó esas costumbres para someterlas.',
+  'En las «retiradas», familias enteras fueron forzadas a vivir ocultas en el monte, con hambre.',
+  'En diciembre de 1982, en Santa Carmen de Rumichaca, ejecutaron a autoridades comunales.',
+  'Entre 1981 y 1993, Chungui perdió el 47,5 % de su población. En 1987 hubo un giro humanitario.',
+  'En 1993 y 1994, las familias retornaron y reconstruyeron su comunidad en asamblea.'],
+ ['Huanta, Ayacucho. En la puna de Uchuraccay viven comunidades de pastores.',
+  'No estaban aisladas: tenían escuela, autoridades y vínculos con el mercado.',
+  'En enero de 1983 ya habían expulsado a mandos senderistas, y los sinchis los incitaron contra los extraños.',
+  'Ese mes, comuneros asesinaron a ocho periodistas que llegaron a pie.',
+  'Luego, represalias de Sendero, militares y rondas costaron la vida a 135 comuneros.',
+  'La Comisión de 1983 habló de un aislamiento arcaico. La CVR demostró lo contrario.',
+  'El pueblo quedó vacío diez años. El 10 de octubre de 1993, las familias retornaron.'],
+ ['Junín, sierra central. El valle de Jauja amanece entre chacras y eucaliptos.',
+  'Pueblos agrícolas como Molinos y Huertas viven del campo, junto al camino a Tarma.',
+  'En abril de 1989, una columna del MRTA avanzaba por esta ruta con la intención de tomar Tarma.',
+  'El 28 de abril de 1989, el Ejército derrotó en Molinos a esa columna de 67 integrantes.',
+  'Después hubo ejecuciones de combatientes rendidos y allanamientos sin orden judicial.',
+  'En pueblos vecinos como Huertas, campesinos fueron detenidos y desaparecidos.',
+  'Defender a la población es legítimo, pero los derechos humanos son un límite infranqueable.'],
+ ['Selva Central. Los ríos Ene y Tambo atraviesan el territorio asháninka.',
+  'Asháninkas y nomatsiguengas viven en comunidad, con su lengua, sus fiestas y el masato.',
+  'El PCP-SL bloqueó los ríos y destruyó entre 30 y 40 comunidades.',
+  'Cerca de 10,000 personas quedaron cautivas en el monte; reclutaron a niños de 10 a 15 años.',
+  'Prohibieron llamarse «nosháninka», hermano. En 1990, en el río Tambo, nació el Ejército Asháninka.',
+  'Las rondas y la Gran Marcha liberaron a miles. Murieron cerca de 6,000 asháninkas.',
+  'En Anapati, Pablo Santoma no escapó para salvar a su custodio y su familia: eligió la solidaridad.'],
+ ['Lima, 1984. En los cerros áridos de Ate Vitarte nace Huaycán.',
+  'Las familias levantan sus casas y se organizan en Unidades Comunales de Vivienda.',
+  'Faenas, ollas comunes y comedores sostienen la vida del barrio en plena crisis.',
+  'Asambleas con voto secreto en ánforas frenaron la infiltración de Sendero Luminoso.',
+  'Desde 1992, una base militar trajo rastrillajes, detenciones arbitrarias y clientelismo.',
+  'El 6 de marzo de 1996, Sendero Luminoso asesinó a la dirigenta Pascuala Rosado.',
+  'Huaycán enseña que la organización democrática resiste mejor al terror que el miedo.'],
+ ['Huancayo, Junín. En el valle del Mantaro se alza la Universidad Nacional del Centro del Perú.',
+  'Aulas, biblioteca y debate: jóvenes de toda la región estudian aquí.',
+  'Sendero Luminoso y el MRTA buscaron controlar el comedor y el Consejo Universitario.',
+  'En 1990 fue asesinado el vicerrector Jaime Cerrón.',
+  'En 1991, el DL 726 eliminó la autonomía y permitió una base militar en el campus.',
+  'En 1992, al menos 26 estudiantes desaparecieron tras ser detenidos.',
+  'Sus familias y la Pastoral Universitaria buscaron verdad y justicia. La memoria sigue en las aulas.']
+];
+CINE.forEach((s,i)=>Object.assign(s,{dur:35,ts:TS7,titleAt:32,map:ACT35,subs:SUB35[i]}));
+
+Object.assign(CINE_B1,{dur:35,ts:TS7,titleAt:32,map:ACT35,subs:[
+ 'Has recorrido siete historias y recuperado siete fragmentos de memoria.',
+ 'Del campo ayacuchano a la universidad, cada caso habló de personas y derechos.',
+ 'Pero en la biblioteca, los libros empiezan a caer y las páginas se borran.',
+ 'Una sombra se alimenta de la indiferencia, el silencio y la desinformación.',
+ 'Es EL OLVIDO: quiere que creamos que nada pasó, o que no importa.',
+ 'No se le vence con fuerza ni con violencia, sino con lo que has aprendido.',
+ 'Usa tus siete fragmentos: distingue la verdad, defiende los derechos y reconstruye la memoria.']});
+
+Object.assign(CINE_B2,{dur:35,ts:TS7,titleAt:31,map:PW([0,35],[0,12]),bs:[],subs:[
+ 'Cuando recordamos con verdad, el Olvido pierde su fuerza.',
+ 'La luz vuelve a la biblioteca y los libros regresan a sus estantes.',
+ 'Los siete fragmentos se unen en el Libro de la Memoria.',
+ 'Ayacucho, Chungui, Uchuraccay, Molinos, la Selva Central, Huaycán y Huancayo.',
+ 'Detrás de cada cifra hubo nombres, familias y comunidades.',
+ 'Recordar no es vivir en el rencor: es reconocer a las víctimas y exigir justicia.',
+ 'Es comprometernos a que nunca más se repita. La memoria construye el futuro.']});
+
+/* ---------- Prólogo cinematográfico (35 s) ---------- */
+function CP(t){
+  if(t<7){drawMenu(t);return;}
+  const w=clamp((t-11)/4,0,1);library(t,Math.floor(w*7),w*.6,t<11?.4:1);
+  if(t<11){for(let i=0;i<24;i++){const k=((t-7)*.25+rs(i))%1;g.globalAlpha=1-k;R(rs(i+3)*320,30+k*130,3,4,'#e8dcc4');}g.globalAlpha=1;}
+  else for(let i=0;i<7;i++){const x=70+i*30,y=70+Math.sin(t*2+i)*4,on=i<=(t-11)*2;g.globalAlpha=on?.35:.1;disc(x,y,8,'#f4c44e');g.globalAlpha=1;R(x-2,y-2,5,5,on?'#ffe494':'#4a3a22');}
+}
+const CINE_P={draw:CP,audio:'menu',caseL:'PRÓLOGO',title:'ECOS DE LA MEMORIA',place:'Perú · Informe Final de la CVR, Tomo V',period:'1980 – 1996',
+ dur:35,ts:TS7,titleAt:31.5,map:ACT35,
+ cam:[[0,160,100,1.1],[2.99,165,92,1.3],[3,160,90,1.05],[7,160,96,1.25],[11,160,90,1],[15,160,92,1.35]],
+ subs:['Perú, 1980. Comienza el conflicto armado interno, que marcará al país durante años.',
+  'La Comisión de la Verdad y Reconciliación investigó lo ocurrido y entregó su Informe Final en 2003.',
+  'Su Tomo V reúne historias representativas de la violencia en distintas regiones.',
+  'En este archivo, los recuerdos de siete escenarios han quedado dispersos.',
+  'La historia no es solo fechas: son personas, comunidades, decisiones y derechos.',
+  'Recorrerás el campo, la selva, la ciudad y la universidad para reconstruirla.',
+  'Escucha, observa y recuerda. Tu viaje comienza en las alturas de Ayacucho.']};
+
+/* ---------- Voz: cola sin cortes durante las cinemáticas ---------- */
+Voz.say=function(t,keep){if(!this.on||!this.ok)return;try{if(!keep)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(t).replace(/[«»]/g,'').replace(/PCP-SL/g,'P C P S L').replace(/MRTA/g,'eme erre te a').replace(/DL 726/g,'decreto legislativo setecientos veintiséis'));
+  u.lang=this.voice?this.voice.lang:'es-ES';if(this.voice)u.voice=this.voice;u.rate=keep?1.1:1.03;u.pitch=.95;speechSynthesis.speak(u);}catch(e){}};
+
+/* ---------- Motor de cinemática genérico (N subtítulos, 35 s) ---------- */
+let CS=1;
+/* ---------- Reproductor cinematográfico sincronizado (mínimo 45 s, guiado por la voz) ---------- */
+const MINCINE=45;
+const clean=t=>String(t).replace(/[«»]/g,'').replace(/PCP-SL/g,'P C P S L').replace(/MRTA/g,'eme erre te a').replace(/DL 726/g,'decreto legislativo setecientos veintiséis');
+function speakSeg(c0,text){c0.vid=(c0.vid||0)+1;const id=c0.vid;c0.vDone=false;c0.vStart=false;c0.vT=0;
+  if(!Voz.on||!Voz.ok){c0.vDone=true;return;}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(text));u.lang=Voz.voice?Voz.voice.lang:'es-ES';if(Voz.voice)u.voice=Voz.voice;u.rate=.98;u.pitch=.95;
+    u.onstart=()=>{if(cine===c0&&c0.vid===id)c0.vStart=true;};
+    u.onend=u.onerror=()=>{if(cine===c0&&c0.vid===id){c0.vStart=true;c0.vDone=true;}};
+    setTimeout(()=>{try{if(cine===c0&&c0.vid===id)speechSynthesis.speak(u);}catch(e){c0.vDone=true;}},80);
+  }catch(e){c0.vDone=true;}}
+function startSeg(c0,i){const sc=c0.sc,n=sc.subs.length,tx=sc.subs[i];c0.seg=i;c0.segT=0;c0.est=tx.length/13+1;
+  c0.segMin=Math.max(MINCINE/n,tx.length/16+1.5);
+  $('sub').firstChild.textContent=tx;$('sub').classList.add('on');if(i%2===1)Snd.sfx('whoosh');speakSeg(c0,tx);}
+updCine=function(dt){
+  const c0=cine;if(!c0||paused)return;const sc=c0.sc,n=sc.subs.length;
+  if(c0.seg==null){c0.t=0;startSeg(c0,0);}
+  c0.t+=dt;
+  if(!c0.ending){
+    c0.segT+=dt;c0.vT=(c0.vT||0)+dt;
+    if(!Voz.on||!Voz.ok)c0.vDone=true;
+    else if(!c0.vDone){
+      if(!c0.vStart&&c0.vT>4)c0.vDone=true;                                   // el navegador bloqueó la voz: seguir con subtítulos
+      else if(c0.vStart&&c0.vT>.8&&!speechSynthesis.speaking&&!speechSynthesis.pending)c0.vDone=true;
+      else if(c0.vT>c0.est*2.5+8)c0.vDone=true;}                              // seguridad si el navegador nunca avisa el final
+    if(c0.vDone&&c0.segT>=c0.segMin){
+      if(c0.seg<n-1)startSeg(c0,c0.seg+1);
+      else{c0.ending=true;c0.endAt=Math.max(c0.t+2,MINCINE);}}
+  }
+  if(c0.t>1&&!c0.l3){c0.l3=true;$('l3').classList.add('on');}
+  if(c0.t>8)$('l3').classList.remove('on');
+  if(c0.t>1.2)$('skip').style.display='block';
+  if(!c0.title&&c0.seg===n-1&&c0.segT>1.5){c0.title=true;$('title').classList.add('on');Snd.sfx('frag');}
+  if(c0.ending&&c0.t>=c0.endAt)endCine();
+};
+drawCine=function(){
+  const c0=cine,sc=c0.sc,n=sc.subs.length,seg=c0.seg==null?0:c0.seg;let fr=0;
+  if(c0.ending)fr=1;else if(c0.seg!=null){const d=Math.max(c0.segMin,c0.est);fr=c0.segT<d?c0.segT/d:1-.06/(1+(c0.segT-d));}
+  const v=(seg+fr)*35/n,t=sc.map?sc.map(v):v,rt=c0.t;
+  CS=sc.map?2.4:1;sc.draw(t);CS=1;
+  (sc.bs||[3,7,11]).forEach((b,i)=>{const d=Math.abs(t-b);if(d<.22){const k=1-d/.22;if(i===0)tint('#000',k);else if(i===1)tint('#fff',k*.9);else R(0,0,320*k,180,'#000');}});
+  if(rt<.9)tint('#000',1-rt/.9);
+  if(c0.ending){const k=1-(c0.endAt-rt)/.8;if(k>0)tint('#000',Math.min(1,k));}
+  const cm=camAt(sc.cam,t);present([cm[0]+Math.sin(rt*.35)*5,cm[1]+Math.sin(rt*.27)*3,cm[2]*(1+.03*Math.sin(rt*.2))]);
+};
+
+/* ---------- Personajes mejorados: sombra, volumen y paso natural ---------- */
+person=function(x,y,col,o={}){const s=o.sil,sk=s||o.skin||'#d9a07a',lg=s||o.leg||'#222a3a',a=Math.sin((o.walk||0)*CS)>0?1:0;x=Math.round(x);y=Math.round(y);
+  g.globalAlpha=.3;R(x-3,y,7,1,'#000');g.globalAlpha=1;
+  R(x-1,y-12,3,3,sk);if(o.hat)R(x-2,y-13,5,2,s||o.hat);R(x-2,y-9,5,6,s||col);
+  if(!s){R(x+2,y-9,1,6,'rgba(0,0,0,.25)');R(x-2,y-9,5,1,'rgba(255,255,255,.18)');R(x,y-11,1,1,'#2a1a10');}
+  if(o.up){R(x-3,y-11,1,3,s||col);R(x+3,y-11,1,3,s||col);}else{R(x-3,y-8,1,4,s||col);R(x+3,y-8,1,4,s||col);}
+  R(x-2,y-3,2,3-(a?1:0),lg);R(x,y-3,2,3-(a?0:1),lg);};
+
+/* ---------- Postproducción: grano de película y líneas de barrido ---------- */
+const GR=document.createElement('canvas');GR.width=GR.height=128;
+{const x=GR.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);}
+let SL=null;
+const pres0=present;
+present=function(cam){pres0(cam);
+  if(!SL||SL.width!==cv.width||SL.height!==cv.height){SL=document.createElement('canvas');SL.width=cv.width;SL.height=cv.height;const v=SL.getContext('2d');v.fillStyle='rgba(0,0,0,.04)';for(let y=0;y<SL.height;y+=3)v.fillRect(0,y,SL.width,1);}
+  c.drawImage(SL,0,0);c.globalAlpha=.03;c.drawImage(GR,Math.random()*64|0,Math.random()*92|0,64,36,0,0,cv.width,cv.height);c.globalAlpha=1;};
+
+/* ---------- Pausa también detiene la narración ---------- */
+const op0=openPause;
+openPause=function(){const was=paused;op0();if(!was&&paused){try{if(Voz.ok)speechSynthesis.cancel();}catch(e){}const c0=cine;
+  OV.onClose(()=>{if(c0&&cine===c0&&mode==='cine'&&!c0.ending&&c0.seg!=null)speakSeg(c0,c0.sc.subs[c0.seg]);});}};
+
+/* ---------- Textos de ayuda actualizados ---------- */
+const ovo=OV.open.bind(OV);
+OV.open=function(t,h,o){return ovo(t,String(h).replace('de 15 segundos','de al menos 45 segundos (dura lo que necesite la narración)'),o);};
+
+/* ---------- Nueva partida: prólogo cinematográfico ---------- */
+$('bNew').onclick=()=>{Snd.init();Snd.sfx('click');st=blank();save();$('menu').classList.remove('on');playCine(CINE_P,()=>startCase(0));};
+})();
+
+</script>
+</body>
+</html>
